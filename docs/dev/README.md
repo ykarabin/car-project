@@ -53,7 +53,7 @@
 ## Збірка й тести
 
 Збірка прошивок — [usage.md](../usage.md). Хостові тести (каталоги
-`tests/` і `firmware/remote-gateway/tests/`) запускаються так:
+`tests/`, `firmware/remote-gateway/tests/` і `firmware/comfort-module/tests/`) запускаються так:
 
 ```sh
 cmake -S tests -B build/host-tests -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
@@ -61,8 +61,10 @@ cmake --build build/host-tests
 ctest --test-dir build/host-tests --output-on-failure
 ```
 
-Збірка `tests/` містить і тести Gateway: 40 тестів (35 ECU, 5 Gateway).
-`firmware/remote-gateway/tests` можна зібрати й окремо. Тести моделюють
+Збірка `tests/` містить і тести Gateway та протоколу модуля комфорту: 41 тест
+(35 ECU, 5 Gateway, 1 `comfort_link`). `firmware/remote-gateway/tests` і
+`firmware/comfort-module/tests` (4 тести: RDS, список станцій, відповіді веденого
+I²C, консоль) — окремі проєкти CMake, так само їх запускає CI. Тести моделюють
 HAL, таймери та FreeRTOS; вони не замінюють перевірку на стенді.
 
 Додаткові режими (`tools/cmake/HostTestOptions.cmake`):
@@ -103,8 +105,9 @@ tools/lint/check.py format              # перевірити, як у CI
 tools/lint/check.py cppcheck            # cppcheck + MISRA, порівняння з базою
 ```
 
-Для Gateway cppcheck бере `firmware/remote-gateway/build/compile_commands.json`
-(після `idf.py build`); без нього Gateway локально пропускається. Правила,
+Для Gateway і модуля комфорту cppcheck бере їхні `build/compile_commands.json`
+(після `idf.py build`); без них ці частини локально пропускаються, у CI —
+помилка (`--require-idf`). Правила,
 відхилення й база MISRA — [misra.md](misra.md).
 
 ## CI

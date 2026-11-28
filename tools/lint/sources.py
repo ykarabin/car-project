@@ -5,7 +5,7 @@ Generated or vendor code is left out: CubeMX files (main.c, HAL MSP/IT, system, 
 app_freertos.c), HAL, CMSIS, FreeRTOS, SEGGER RTT, ESP-IDF, LVGL and the display unit
 prototype (its generated fonts and images).
 
-usage: tools/lint/sources.py [--group ecu|gateway|shared|tests]   (paths relative to repo root)
+usage: tools/lint/sources.py [--group ecu|gateway|comfort|shared|tests]   (paths relative to repo root)
 """
 import argparse
 import glob
@@ -20,11 +20,18 @@ GROUPS = {
         "firmware/remote-gateway/components/*/*.[ch]",
         "firmware/remote-gateway/components/*/include/*.h",
     ],
-    "shared": ["shared/remote_protocol/*.[ch]"],
+    "comfort": [
+        "firmware/comfort-module/main/*.[ch]",
+        "firmware/comfort-module/components/*/*.[ch]",
+        "firmware/comfort-module/components/*/include/*.h",
+    ],
+    "shared": ["shared/remote_protocol/*.[ch]", "shared/comfort_link/*.[ch]"],
     "tests": [
         "tests/*.[ch]",
         "tests/fakes/*.[ch]",
         "firmware/remote-gateway/tests/*.[ch]",
+        "firmware/comfort-module/tests/*.[ch]",
+        "firmware/comfort-module/tests/fakes/*.[ch]",
     ],
 }
 

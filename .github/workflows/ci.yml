@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Host tests (ECU + Gateway)
+      - name: Host tests (ECU, Gateway, shared protocols)
         run: |
           cmake -S tests -B build/host-tests -DCMAKE_BUILD_TYPE=Release
           cmake --build build/host-tests --parallel
@@ -29,6 +29,12 @@ jobs:
           cmake -S firmware/remote-gateway/tests -B build/gateway-tests -DCMAKE_BUILD_TYPE=Release
           cmake --build build/gateway-tests --parallel
           ctest --test-dir build/gateway-tests --output-on-failure
+
+      - name: Comfort module tests (standalone CMake project)
+        run: |
+          cmake -S firmware/comfort-module/tests -B build/comfort-tests -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/comfort-tests --parallel
+          ctest --test-dir build/comfort-tests --output-on-failure
 
       - name: Tests with ASan + UBSan
         run: |
@@ -60,7 +66,7 @@ jobs:
   lint:
     name: Lint (clang-format, cppcheck MISRA)
     runs-on: ubuntu-24.04
-    # ESP-IDF is needed for the Gateway compile_commands.json.
+    # ESP-IDF is needed for the Gateway and comfort module compile_commands.json.
     container: espressif/idf:v6.0.1
     env:
       CPPCHECK_VERSION: 2.22.0
@@ -104,9 +110,16 @@ jobs:
           . "$IDF_PATH/export.sh"
           idf.py set-target esp32s3
 
+      - name: Comfort module compile_commands.json
+        working-directory: firmware/comfort-module
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py set-target esp32s3
+
       - name: cppcheck + MISRA
         shell: bash
-        run: PATH="/opt/cppcheck/bin:$PATH" python3 tools/lint/check.py cppcheck --require-gateway
+        run: PATH="/opt/cppcheck/bin:$PATH" python3 tools/lint/check.py cppcheck --require-idf
 
   ecu:
     name: Vehicle ECU (${{ matrix.preset }})
@@ -183,6 +196,32 @@ jobs:
             firmware/remote-gateway/build/bootloader/bootloader.bin
             firmware/remote-gateway/build/partition_table/partition-table.bin
             firmware/remote-gateway/build/flash_args
+
+  comfort-module:
+    name: Comfort Module
+    runs-on: ubuntu-24.04
+    container: espressif/idf:v6.0.1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        working-directory: firmware/comfort-module
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py set-target esp32s3
+          idf.py build
+          idf.py size
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: comfort-module
+          path: |
+            firmware/comfort-module/build/comfort-module.elf
+            firmware/comfort-module/build/comfort-module.bin
+            firmware/comfort-module/build/bootloader/bootloader.bin
+            firmware/comfort-module/build/partition_table/partition-table.bin
+            firmware/comfort-module/build/flash_args
 
   display-unit:
     name: Display Unit

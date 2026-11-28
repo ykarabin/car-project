@@ -1,0 +1,13 @@
+menu "Comfort module display link"
+
+    config COMFORT_SLAVE_SDA_GPIO
+        int "Display terminal SDA GPIO"
+        range 0 48
+        default 17
+
+    config COMFORT_SLAVE_SCL_GPIO
+        int "Display terminal SCL GPIO"
+        range 0 48
+        default 18
+
+endmenu

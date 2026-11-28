@@ -44,8 +44,10 @@ BMS LFP-акумулятора) житимуть на спільній CAN-ши�
 | --- | --- |
 | `firmware/remote-gateway` | ESP32-S3, ESP-IDF: ELRS, PWM RC, вибір джерела, UART TX |
 | `firmware/vehicle-ecu` | STM32: периферія, керування, FreeRTOS, калібрування, RTT |
+| `firmware/comfort-module` | Модуль комфорту (ESP32-S3): FM-радіо Si4703, далі гучність, кнопки, підсвітка; з дисплеєм окремим каналом, не по CAN |
 | `firmware/display-unit` | Дисплейний блок на передній панелі (Waveshare ESP32-S3 5", LVGL), поки окреме демо з імітованими даними |
 | `shared/remote_protocol` | Спільні типи команд, форматування, CRC та парсер |
+| `shared/comfort_link` | Кадри зв'язку дисплея з модулем комфорту (I²C зараз, RS485 потім) |
 | `docs` | Архітектура, підключення та інструкція запуску |
 
 HAL, CMSIS, FreeRTOS і SEGGER RTT включені до STM32-проєкту разом

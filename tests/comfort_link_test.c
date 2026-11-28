@@ -1,0 +1,108 @@
+#undef NDEBUG
+#include <assert.h>
+#include <string.h>
+
+#include "comfort_link.h"
+
+static void test_crc(void)
+{
+    assert(comfort_crc16((const uint8_t *)"123456789", 9U) == UINT16_C(0x29B1));
+}
+
+static void test_request_round_trip(void)
+{
+    const comfort_request_t in = {.seq = 200U,
+                                  .cmd = COMFORT_CMD_TUNE,
+                                  .arg = 10160,
+                                  .car = COMFORT_CAR_ALERT | COMFORT_CAR_LIGHTS,
+                                  .want = COMFORT_MSG_STATION,
+                                  .index = 7U};
+    uint8_t buf[COMFORT_FRAME_MAX];
+    const int n = comfort_encode_request(buf, sizeof buf, &in);
+    assert(n == 12);
+    assert(buf[0] == COMFORT_SOF && comfort_frame_type(buf, (size_t)n) == COMFORT_MSG_REQUEST);
+    comfort_request_t out;
+    assert(comfort_decode_request(buf, (size_t)n, &out));
+    assert(out.seq == in.seq && out.cmd == in.cmd && out.arg == in.arg && out.car == in.car);
+    assert(out.want == in.want && out.index == in.index);
+
+    const comfort_request_t neg = {.cmd = COMFORT_CMD_STEP, .arg = -1};
+    assert(comfort_encode_request(buf, sizeof buf, &neg) > 0);
+    assert(comfort_decode_request(buf, sizeof buf, &out) && out.arg == -1);
+}
+
+static void test_state_round_trip_and_padding(void)
+{
+    comfort_state_t in = {.ack_seq = 3U,
+                          .flags = COMFORT_ST_STEREO | COMFORT_ST_RDS | COMFORT_ST_READY,
+                          .freq = 10160U,
+                          .rssi = 42U,
+                          .volume = 9U,
+                          .list_count = 14U,
+                          .list_version = 5U};
+    strcpy(in.ps, "HVYLYA");
+    memset(in.rt, 'x', COMFORT_RT_LEN);
+    in.rt[COMFORT_RT_LEN] = '\0';
+    uint8_t buf[COMFORT_FRAME_MAX];
+    memset(buf, 0xEE, sizeof buf);
+    const int n = comfort_encode_state(buf, sizeof buf, &in);
+    assert(n > 0 && n <= (int)COMFORT_FRAME_MAX);
+    comfort_state_t out;
+    assert(comfort_decode_state(buf, sizeof buf, &out));
+    assert(out.freq == in.freq && out.rssi == in.rssi && out.volume == in.volume &&
+           out.flags == in.flags);
+    assert(out.list_count == 14U && out.list_version == 5U && out.ack_seq == 3U);
+    assert(strcmp(out.ps, "HVYLYA") == 0);
+    assert(strlen(out.rt) == COMFORT_RT_LEN && strncmp(out.rt, in.rt, COMFORT_RT_LEN) == 0);
+}
+
+static void test_station_round_trip(void)
+{
+    comfort_station_t in = {.index = 2U, .flags = COMFORT_STATION_FAV, .freq = 8790U, .rssi = 30U};
+    strcpy(in.ps, "12345678");
+    uint8_t buf[COMFORT_FRAME_MAX];
+    const int n = comfort_encode_station(buf, sizeof buf, &in);
+    assert(n > 0);
+    comfort_station_t out;
+    assert(comfort_decode_station(buf, (size_t)n, &out));
+    assert(out.index == 2U && out.flags == COMFORT_STATION_FAV && out.freq == 8790U &&
+           out.rssi == 30U);
+    assert(strcmp(out.ps, "12345678") == 0);
+}
+
+static void test_rejects_damage(void)
+{
+    const comfort_request_t in = {
+        .seq = 1U, .cmd = COMFORT_CMD_VOLUME, .arg = 5, .want = COMFORT_MSG_STATE};
+    uint8_t buf[COMFORT_FRAME_MAX];
+    const int n = comfort_encode_request(buf, sizeof buf, &in);
+    comfort_request_t out;
+    comfort_state_t st;
+
+    for (int i = 0; i < n; ++i) {
+        for (int bit = 0; bit < 8; ++bit) {
+            buf[i] ^= (uint8_t)(1U << bit);
+            assert(!comfort_decode_request(buf, (size_t)n, &out));
+            buf[i] ^= (uint8_t)(1U << bit);
+        }
+    }
+    assert(comfort_decode_request(buf, (size_t)n, &out));
+    assert(!comfort_decode_state(buf, (size_t)n, &st));
+    assert(!comfort_decode_request(buf, (size_t)n - 1U, &out));
+    assert(comfort_frame_type(NULL, 10U) == -1);
+    memset(buf, 0xFF, sizeof buf); /* an idle I2C bus reads as 0xFF */
+    assert(comfort_frame_type(buf, sizeof buf) == -1);
+    memset(buf, 0x00, sizeof buf);
+    assert(comfort_frame_type(buf, sizeof buf) == -1);
+    assert(comfort_encode_request(buf, 5U, &in) == -1);
+}
+
+int main(void)
+{
+    test_crc();
+    test_request_round_trip();
+    test_state_round_trip_and_padding();
+    test_station_round_trip();
+    test_rejects_damage();
+    return 0;
+}

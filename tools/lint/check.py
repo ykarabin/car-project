@@ -2,7 +2,7 @@
 """Static checks of the project's own C code: clang-format and cppcheck with the MISRA addon.
 
     tools/lint/check.py format              check formatting (add --fix to rewrite the files)
-    tools/lint/check.py cppcheck            cppcheck + MISRA for ECU, shared protocol and Gateway
+    tools/lint/check.py cppcheck            cppcheck + MISRA for ECU, shared protocols, Gateway, comfort module
     tools/lint/check.py cppcheck --update-baseline
 
 cppcheck rules:
@@ -13,9 +13,9 @@ cppcheck rules:
   Rules deviated for the whole project and known false positives (docs/dev/misra.md)
   are not counted.
 
-The Gateway analysis needs firmware/remote-gateway/build/compile_commands.json, which any
-`idf.py build` or `idf.py reconfigure` writes. Without it the Gateway part is skipped locally
-and fails in CI (--require-gateway).
+The ESP-IDF projects (Gateway, comfort module) need their build/compile_commands.json, which any
+`idf.py build` or `idf.py reconfigure` writes. Without it that part is skipped locally and fails
+in CI (--require-idf).
 """
 import argparse
 import collections
@@ -35,7 +35,10 @@ import sources  # noqa: E402
 CLANG_FORMAT_VERSION = "23.1"
 CPPCHECK_VERSION = "2.22"
 BASELINE = os.path.join(HERE, "misra-baseline.json")
-GATEWAY_DB = os.path.join(ROOT, "firmware/remote-gateway/build/compile_commands.json")
+IDF_PROJECTS = {
+    "gateway": "firmware/remote-gateway",
+    "comfort": "firmware/comfort-module",
+}
 
 # Project-wide deviations, justified in docs/dev/misra.md.
 DEVIATED_RULES = {
@@ -60,6 +63,7 @@ ECU_ARGS = [
     "-DUSE_HAL_DRIVER",
     "-I" + os.path.join(ECU, "Core/Inc"),
     "-I" + os.path.join(ROOT, "shared/remote_protocol"),
+    "-I" + os.path.join(ROOT, "shared/comfort_link"),
     "-I" + os.path.join(ECU, "ThirdParty/SEGGER_RTT"),
     "-I" + os.path.join(ECU, "Drivers/STM32G4xx_HAL_Driver/Inc"),
     "-I" + os.path.join(ECU, "Drivers/STM32G4xx_HAL_Driver/Inc/Legacy"),
@@ -148,26 +152,27 @@ def run_cppcheck(extra, files, build_dir):
     return findings
 
 
-def check_cppcheck(update, require_gateway):
+def check_cppcheck(update, require_idf):
     require("cppcheck", ["cppcheck", "--version"], CPPCHECK_VERSION)
     findings = []
-    gateway_checked = False
+    skipped = []
     with tempfile.TemporaryDirectory() as work:
         os.makedirs(os.path.join(work, "ecu"))
         own = [f for f in sources.sources(["ecu", "shared"]) if f.endswith(".c")]
         findings += run_cppcheck(ECU_ARGS, own, os.path.join(work, "ecu"))
 
-        if os.path.exists(GATEWAY_DB):
-            os.makedirs(os.path.join(work, "gateway"))
-            own = [f for f in sources.sources(["gateway"]) if f.endswith(".c")]
+        for group, project in sorted(IDF_PROJECTS.items()):
+            database = os.path.join(ROOT, project, "build/compile_commands.json")
+            if not os.path.exists(database):
+                if require_idf:
+                    sys.exit(f"missing {project}/build/compile_commands.json: run idf.py reconfigure")
+                print(f"cppcheck: {project} skipped (no compile_commands.json; run idf.py build)")
+                skipped.append(project + "/")
+                continue
+            os.makedirs(os.path.join(work, group))
+            own = [f for f in sources.sources([group]) if f.endswith(".c")]
             filters = ["--file-filter=*/" + f for f in own]
-            findings += run_cppcheck(["--project=" + GATEWAY_DB, *filters], [],
-                                     os.path.join(work, "gateway"))
-            gateway_checked = True
-        elif require_gateway:
-            sys.exit(f"missing {os.path.relpath(GATEWAY_DB, ROOT)}: run idf.py reconfigure")
-        else:
-            print("cppcheck: Gateway skipped (no compile_commands.json; run idf.py build)")
+            findings += run_cppcheck(["--project=" + database, *filters], [], os.path.join(work, group))
 
     general = [f for f in findings if not f[3].startswith("misra-")]
     misra = collections.Counter(
@@ -181,8 +186,8 @@ def check_cppcheck(update, require_gateway):
     current = collections.defaultdict(dict)
     for (rule, path), count in sorted(misra.items()):
         current[rule][path] = count
-    if update and not gateway_checked:
-        sys.exit("--update-baseline needs the Gateway analysis: run idf.py build first")
+    if update and skipped:
+        sys.exit("--update-baseline needs every ESP-IDF project analysed: run idf.py build first")
     if update:
         with open(BASELINE, "w", encoding="utf-8") as out:
             json.dump(current, out, indent=2, sort_keys=True)
@@ -192,8 +197,8 @@ def check_cppcheck(update, require_gateway):
 
     with open(BASELINE, encoding="utf-8") as src:
         baseline = json.load(src)
-    if not gateway_checked:
-        baseline = {rule: {p: c for p, c in files.items() if not p.startswith("firmware/remote-gateway/")}
+    if skipped:
+        baseline = {rule: {p: c for p, c in files.items() if not p.startswith(tuple(skipped))}
                     for rule, files in baseline.items()}
     lower = []
     for rule, path in sorted(set(misra) | {(r, p) for r in baseline for p in baseline[r]}):
@@ -224,13 +229,13 @@ def main():
     fmt.add_argument("--fix", action="store_true")
     cpp = sub.add_parser("cppcheck")
     cpp.add_argument("--update-baseline", action="store_true")
-    cpp.add_argument("--require-gateway", action="store_true")
+    cpp.add_argument("--require-idf", action="store_true")
     args = parser.parse_args()
     if shutil.which("clang-format" if args.command == "format" else "cppcheck") is None:
         sys.exit(f"{args.command}: tool not found in PATH")
     if args.command == "format":
         return check_format(args.fix)
-    return check_cppcheck(args.update_baseline, args.require_gateway)
+    return check_cppcheck(args.update_baseline, args.require_idf)
 
 
 if __name__ == "__main__":

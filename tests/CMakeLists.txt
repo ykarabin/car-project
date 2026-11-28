@@ -12,6 +12,11 @@ add_executable(remote_protocol_test remote_protocol_test.c)
 target_link_libraries(remote_protocol_test PRIVATE remote_protocol)
 add_test(NAME remote_protocol COMMAND remote_protocol_test)
 
+add_subdirectory(../shared/comfort_link comfort-link)
+add_executable(comfort_link_test comfort_link_test.c)
+target_link_libraries(comfort_link_test PRIVATE comfort_link)
+add_test(NAME comfort_link_frames COMMAND comfort_link_test)
+
 add_executable(debug_console_test debug_console_test.c
                ../firmware/vehicle-ecu/Core/Src/debug_console.c)
 target_include_directories(debug_console_test PRIVATE fakes ../firmware/vehicle-ecu/Core/Inc)

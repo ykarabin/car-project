@@ -1,6 +1,7 @@
 # Статичний аналіз і MISRA C
 
-Власний код (ECU, `shared/remote_protocol`, Gateway) перевіряється
+Власний код (ECU, `shared/remote_protocol`, `shared/comfort_link`, Gateway, модуль
+комфорту) перевіряється
 `cppcheck` з аддоном MISRA C:2012, форматування — `clang-format`. Список
 файлів — `tools/lint/sources.py`; CubeMX, HAL, CMSIS, FreeRTOS, SEGGER RTT,
 ESP-IDF і дисплейний блок не перевіряються. Сертифікована відповідність MISRA
@@ -11,7 +12,7 @@ ESP-IDF і дисплейний блок не перевіряються. Сер
 
 ```sh
 tools/lint/check.py format            # --fix переписує файли
-tools/lint/check.py cppcheck          # потрібен build/compile_commands.json Gateway
+tools/lint/check.py cppcheck          # потрібен build/compile_commands.json Gateway і модуля комфорту
 ```
 
 - **Загальні перевірки** cppcheck (`warning`, `style`, `performance`,
@@ -56,9 +57,16 @@ ECU і `shared/remote_protocol` — без знахідок. Усі 18, що л�
 | 10.8 | `ESP_ERROR_CHECK` |
 | 7.2 | `portMUX_INITIALIZER_UNLOCKED` |
 
+29.11.2026 додано модуль комфорту й `shared/comfort_link` (18 → 52). Їхні 34 знахідки —
+та сама категорія: 10.1 і 10.4 у рядках з `ESP_LOGx` і `GPIO_IS_VALID_GPIO` /
+`GPIO_IS_VALID_OUTPUT_GPIO`. `ESP_ERROR_CHECK` і `ESP_RETURN_ON_ERROR` у модулі не
+використовуються: їхній `unlikely()` дає 17.3, тож помилки перевіряються явно.
+
 Поодинокі обґрунтовані винятки в коді позначені
 `/* cppcheck-suppress … */` з поясненням поруч: `void *context` у callback
-захоплення PWM (`pwm_rc.c`, сигнатура задана ESP-IDF).
+захоплення PWM (`pwm_rc.c`, сигнатура задана ESP-IDF); 2.3 і 2.4 для `comfort_msg_t` і
+`comfort_cmd_t` у `comfort_link.h` — типи використовують аналізи модуля й дисплея, а не
+аналіз самого `comfort_link.c`.
 
 Перевірка виправлень: 39 хостових тестів (34 ECU, 5 Gateway); машинний код ECU (Release) порівняно
 по функціях з попередньою версією — змінилась лише `remote_parser_push`

@@ -1,0 +1,28 @@
+menu "Comfort module radio"
+
+    config RADIO_TUNER_SDA_GPIO
+        int "Si4703 SDIO GPIO"
+        range 0 48
+        default 4
+
+    config RADIO_TUNER_SCL_GPIO
+        int "Si4703 SCLK GPIO"
+        range 0 48
+        default 5
+
+    config RADIO_TUNER_RST_GPIO
+        int "Si4703 RST GPIO"
+        range 0 48
+        default 6
+
+    config RADIO_TUNER_INT_GPIO
+        int "Si4703 GPIO2 interrupt GPIO (-1: not wired, poll instead)"
+        range -1 48
+        default 7
+
+    config RADIO_DUCK_VOLUME
+        int "Volume ceiling while the display shows an alert"
+        range 0 15
+        default 3
+
+endmenu
