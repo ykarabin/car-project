@@ -6,7 +6,7 @@
 
 #include "ui_priv.h"
 
-const char *const THEME_NAMES[THEME_COUNT] = {"Кластер", "Спорт", "Аналог", "Пригода", "Авто"};
+const char *const THEME_NAMES[THEME_COUNT] = {"Кластер", "Пригода", "Авто"};
 
 /* ---------------- status chrome ----------------
  * Top bar shared by all themes, in reading order: today's trip next to the clock (the clock itself is in
@@ -147,10 +147,8 @@ void drive_update(void)
     drive_ctx_t c;
     drive_ctx_build(&c);
     switch (S.theme) {
-    case THEME_SPORT:  sport_update(&c);   break;
-    case THEME_ANALOG: analog_update(&c);  break;
-    case THEME_KIDS:   kids_update(&c);    break;
-    case THEME_AUTO:   auto_update(&c);    break;
+    case THEME_KIDS: kids_update(&c); break;
+    case THEME_AUTO: auto_update(&c); break;
     default:           cluster_update(&c); break;
     }
     chrome_update();

@@ -38,7 +38,7 @@ void state_init(void)
         uint8_t v;
         if (nvs_get_u8(h, "wheel", &v) == ESP_OK) S.wheel_cm = v;
         if (nvs_get_u8(h, "bright", &v) == ESP_OK) S.brightness = v;
-        if (nvs_get_u8(h, "theme", &v) == ESP_OK && v < 5) S.theme = v;   /* theme_t has five values */
+        if (nvs_get_u8(h, "theme", &v) == ESP_OK && v < 3) S.theme = v;   /* theme_t has three values */
         size_t n = sizeof(S.pin);
         nvs_get_str(h, "pin", S.pin, &n);
         nvs_close(h);
@@ -66,9 +66,8 @@ float state_effective_limit(void)
     return S.gear == GEAR_R ? fminf(lim, 3) : lim;
 }
 
-alert_t state_tick(float dt, bool running)
+void state_tick(float dt, bool running)
 {
-    alert_t raise = ALERT_NONE;
 
     if (S.demo && running) {
         S.demo_t += dt;
@@ -92,11 +91,6 @@ alert_t state_tick(float dt, bool running)
         S.temp_l += (heat - S.temp_l) * dt * 0.04f;
         S.temp_r += (heat + 3 - S.temp_r) * dt * 0.04f;
         if (S.charging) S.battery = fminf(100, S.battery + dt * 0.8f);
-        if (S.battery < 10 && !S.low_shown && !S.charging) raise = ALERT_LOWBAT;
-        else if (S.temp_r >= 70 && !S.heat_shown) raise = ALERT_OVERHEAT;
-        if (S.temp_r < 55) S.heat_shown = false;
-        if (S.battery > 15) S.low_shown = false;
     }
     S.battery = clampf(S.battery, 0, 100);
-    return raise;
 }

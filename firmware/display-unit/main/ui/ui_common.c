@@ -109,27 +109,6 @@ void ui_arc_set_pct(lv_obj_t *a, float pct)
         lv_obj_set_style_arc_opa(a, opa, LV_PART_INDICATOR);
 }
 
-/* An lv_line object spans from its own position to the farthest point, so a line far from its parent's
- * origin is a huge object and every change repaints that whole area (a needle at the far side of the
- * screen was ~200 kpx per line per frame). Park the object on the points' bounding box instead.
- * pts are absolute panel coordinates on entry and become relative to the object. */
-void ui_line_set(lv_obj_t *l, lv_point_precise_t *pts, int n, int width)
-{
-    float minx = pts[0].x, miny = pts[0].y;
-    for (int i = 1; i < n; i++) {
-        if (pts[i].x < minx) minx = pts[i].x;
-        if (pts[i].y < miny) miny = pts[i].y;
-    }
-    const int pad = width / 2 + 2;
-    const int ox = (int)floorf(minx) - pad, oy = (int)floorf(miny) - pad;
-    for (int i = 0; i < n; i++) {
-        pts[i].x -= ox;
-        pts[i].y -= oy;
-    }
-    lv_obj_set_pos(l, ox, oy);
-    lv_line_set_points(l, pts, n);
-}
-
 void ui_set_bg(lv_obj_t *obj, uint32_t color)
 {
     const lv_color_t c = lv_color_hex(color);

@@ -45,6 +45,6 @@ config DASH_DEMO_THEME_CYCLE
     default n
     help
         While the autodemo runs, switch to the next gauge theme every 10 s. Lets the frame profiler
-        cover all four themes without touching the panel.
+        cover all three themes without touching the panel.
 
 endmenu

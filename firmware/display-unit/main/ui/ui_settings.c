@@ -214,7 +214,7 @@ void settings_tick(void)
 /* ---------------- demo scene picker ---------------- */
 static void scene_cb(lv_event_t *e)
 {
-    ui_scene((int)(intptr_t)lv_event_get_user_data(e));
+    ui_scene((scene_t)(intptr_t)lv_event_get_user_data(e));
 }
 
 static modal_t demo_from = MODAL_NONE;
@@ -252,7 +252,7 @@ void demo_create(lv_obj_t *p)
     lv_obj_set_pos(hint, 35, 100);
 
     const int cols = 4, w = (1024 - 70 - 3 * 16) / 4, h = 68;
-    for (int i = 0; i < UI_SCENE_COUNT; i++) {
+    for (int i = 0; i < SCENE_COUNT; i++) {
         lv_obj_t *b = ui_button(L, &font_r22, UI_SCENES[i], scene_cb, (void *)(intptr_t)i);
         lv_obj_set_size(b, w, h);
         lv_obj_set_pos(b, 35 + (i % cols) * (w + 16), 140 + (i / cols) * (h + 12));
@@ -285,8 +285,7 @@ static void themes_back_cb(lv_event_t *e)
 void themes_create(lv_obj_t *p)
 {
     static const char *const hint[THEME_COUNT] = {
-        "Три циферблати, як у Porsche", "LED-смуга й велика цифра", "Стрілка на класичній шкалі", "Великий персонаж і дорога",
-        "Фото авто й велика швидкість"};
+        "Три циферблати, як у Porsche", "Великий персонаж і дорога", "Фото авто й велика швидкість"};
     N.l_themes = ui_layer(p, true);
     lv_obj_t *L = N.l_themes;
     lv_obj_t *t = label(L, &font_s32, C_TEXT, "Тема приладів");
@@ -297,7 +296,7 @@ void themes_create(lv_obj_t *p)
     lv_obj_t *sub = label(L, &font_r16, C_MUTED, "Вигляд головного екрана. Теми перемикає й свайп угору чи вниз на сторінці Їзда.");
     lv_obj_set_pos(sub, 35, 100);
 
-    const int gap = 16, w = (1024 - 70 - 2 * gap) / 3, h = 170;   /* three columns, two rows */
+    const int gap = 16, w = (1024 - 70 - 2 * gap) / 3, h = 170;   /* three columns, one row */
     for (int i = 0; i < THEME_COUNT; i++) {
         lv_obj_t *c = ui_button(L, &font_s28, THEME_NAMES[i], theme_pick_cb, (void *)(intptr_t)i);
         th_card[i] = c;

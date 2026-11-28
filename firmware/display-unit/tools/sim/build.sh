@@ -7,9 +7,9 @@ ROOT=../..
 LV=$ROOT/managed_components/lvgl__lvgl
 OBJ=build
 mkdir -p $OBJ out
-CFLAGS="-O2 -w -DCONFIG_DASH_DEV_DEMO_BUTTON=1 -DLV_CONF_INCLUDE_SIMPLE -I. -Istubs -I$LV -I$LV/src -I$ROOT/main/ui -I$ROOT/main/assets"
+CFLAGS="-O2 -w -DCONFIG_DASH_DEV_DEMO_BUTTON=1 -DLV_CONF_INCLUDE_SIMPLE -I. -Istubs -I$LV -I$LV/src -I$ROOT/main -I$ROOT/main/ui -I$ROOT/main/assets -I$ROOT/../../shared/comfort_link"
 
-SRCS="$(find $LV/src -name '*.c') $(ls $ROOT/main/ui/*.c) $(ls $ROOT/main/assets/*.c) sim_main.c"
+SRCS="$(find $LV/src -name '*.c') $(ls $ROOT/main/ui/*.c) $(ls $ROOT/main/assets/*.c) sim_main.c comfort_master_stub.c"
 echo "$SRCS" | tr ' ' '\n' | grep . | while read -r f; do
   o=$OBJ/$(echo "$f" | sed 's#[/.]#_#g').o
   if [ ! -f "$o" ] || [ "$f" -nt "$o" ] || [ lv_conf.h -nt "$o" ]; then echo "$f $o"; fi

@@ -36,13 +36,12 @@ typedef struct {
     bool outdoor_ok;      /* an outdoor sensor is connected */
     bool demo;
     float demo_t;
-    bool low_shown, heat_shown;
 } dash_state_t;
 
 extern dash_state_t S;
 
 void state_init(void);
 void state_save_settings(void);
-/* advance the simulation by dt seconds; returns an alert to raise (or ALERT_NONE) */
-alert_t state_tick(float dt, bool running);
+/* advance the simulation by dt seconds; alerts and level changes come only from the demo scenes */
+void state_tick(float dt, bool running);
 float state_effective_limit(void);

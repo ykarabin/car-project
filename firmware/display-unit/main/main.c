@@ -9,6 +9,7 @@
 #include "sdkconfig.h"
 #include "esp_lv_adapter.h"
 #include "nvs_flash.h"
+#include "comfort_master.h"
 #include "ui.h"
 
 static const char *TAG = "app";
@@ -126,6 +127,7 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_timer_create(&targs, &t));
     ESP_ERROR_CHECK(esp_timer_start_periodic(t, 1000000));
 #endif
+    comfort_master_start();   /* the comfort module on the terminal I2C */
     ESP_ERROR_CHECK(board_backlight(true));
     ESP_LOGI(TAG, "display unit running");
 }

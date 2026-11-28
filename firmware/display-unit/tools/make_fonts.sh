@@ -9,6 +9,8 @@ FA=tools/fonts/FontAwesome5.woff
 
 TEXT="0x20-0x7E,0xB0,0xB7,0x2014,0x2019,0x2212,0x2248,0x404,0x406,0x407,0x410-0x44F,0x454,0x456,0x457,0x490,0x491"
 SYM="0xF55A"   # LV_SYMBOL_BACKSPACE
+# radio page icons: prev, next, heart, volume, mute, stop, chevron up/down, tower, search
+ICONS="0xF048,0xF051,0xF004,0xF028,0xF6A9,0xF04D,0xF077,0xF078,0xF519,0xF002"
 
 conv() { # name ttf size range [extra args]
   name=$1; ttf=$2; size=$3; range=$4; shift 4
@@ -27,10 +29,10 @@ conv font_s28 Montserrat-SemiBold.ttf 28 "$TEXT"
 conv font_s32 Montserrat-SemiBold.ttf 32 "$TEXT"
 conv font_s40 Montserrat-SemiBold.ttf 40 "$TEXT" --font "$FA" -r "$SYM"
 conv font_s50 Montserrat-SemiBold.ttf 50 "$TEXT"
-conv font_s90 Montserrat-SemiBold.ttf 90 "0x25,0x30-0x39"
-conv font_s138 Montserrat-SemiBold.ttf 138 "0x30-0x39,0x2014"
+conv font_s90 Montserrat-SemiBold.ttf 90 "0x25,0x30-0x39"   # charging screen: percent
 # theme fonts (digits and the em dash shown when the link is lost)
-conv font_s238 Montserrat-SemiBold.ttf 238 "0x30-0x39,0x2014"   # Sport: huge speed
-conv font_s212 Montserrat-SemiBold.ttf 212 "0x30-0x39,0x2014"   # Kids: big speed
-conv font_s80  Montserrat-SemiBold.ttf 80  "0x30-0x39,0x2014"   # Analog: digital speed
-conv font_s70  Montserrat-SemiBold.ttf 70  "0x25,0x2C,0x30-0x39,0x2014"   # Sport/Analog: range with decimal comma
+conv font_s238 Montserrat-SemiBold.ttf 238 "0x30-0x39,0x2014"   # Auto: huge speed
+conv font_s212 Montserrat-SemiBold.ttf 212 "0x30-0x39,0x2014"   # Cluster/Kids: big speed
+conv font_s70  Montserrat-SemiBold.ttf 70  "0x25,0x2C,0x30-0x39,0x2014"   # Auto: range with decimal comma
+conv font_i40 FontAwesome5.woff 40 "$ICONS"   # radio: transport and volume buttons
+conv font_i24 FontAwesome5.woff 24 "$ICONS"   # radio: list hearts, tabs

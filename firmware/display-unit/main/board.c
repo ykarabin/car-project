@@ -87,6 +87,8 @@ static esp_err_t touch_reset(void)
     return ESP_OK;
 }
 
+i2c_master_bus_handle_t board_i2c_bus(void) { return s_bus; }
+
 esp_err_t board_backlight(bool on)
 {
     return exio_set(EXIO_BL, on);

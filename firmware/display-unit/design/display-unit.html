@@ -284,57 +284,6 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
           </svg>
         </div>
 
-        <!-- 2b. DRIVE · theme "Спорт": LED-смуга, велика цифра -->
-        <div class="layer" id="driveSport">
-          <svg viewBox="0 0 800 480" role="img" aria-label="Тема Спорт: LED-смуга швидкості, велика цифра, заряд">
-            <g id="spBar"></g>
-
-            <!-- hero: the speed, left-aligned block under the LED bar -->
-            <text id="spgR" x="187" y="194" text-anchor="middle" font-size="20" fill="#6b7079">R</text>
-            <text id="spgN" x="221" y="194" text-anchor="middle" font-size="20" fill="#6b7079">N</text>
-            <text id="spgD" x="255" y="194" text-anchor="middle" font-size="20" fill="#6b7079">D</text>
-            <text id="spSpeed" x="221" y="362" text-anchor="middle" font-size="190" font-weight="600" fill="#f2f2f2">4</text>
-            <text x="221" y="386" text-anchor="middle" font-size="20" fill="#8a8f98">км/год</text>
-
-            <!-- two cards stacked on the right, edges aligned with the LED bar -->
-            <rect x="440" y="166" width="318" height="122" rx="16" fill="#14161a" stroke="#2a2d34" stroke-width="2"/>
-            <text x="460" y="200" font-size="16" fill="#8a8f98">заряд</text>
-            <text id="spBattText" x="738" y="210" text-anchor="end" font-size="40" font-weight="600" fill="#f2f2f2">78%</text>
-            <g id="spBatt"></g>
-
-            <rect x="440" y="304" width="318" height="122" rx="16" fill="#14161a" stroke="#2a2d34" stroke-width="2"/>
-            <text x="460" y="338" font-size="16" fill="#8a8f98">запас ходу</text>
-            <text id="spRange" x="460" y="402" font-size="56" font-weight="600" fill="#f2f2f2">11,7</text>
-            <text x="738" y="402" text-anchor="end" font-size="20" fill="#8a8f98">км</text>
-
-          </svg>
-        </div>
-
-        <!-- 2c. DRIVE · theme "Аналог": запечений циферблат + стрілка -->
-        <div class="layer" id="driveAnalog">
-          <svg viewBox="0 0 800 480" role="img" aria-label="Тема Аналог: стрілковий спідометр, заряд, запас ходу">
-            <circle cx="400" cy="262" r="198" fill="#14161a" stroke="#2a2d34" stroke-width="2"/>
-            <circle cx="400" cy="262" r="186" fill="none" stroke="#1f2228" stroke-width="2"/>
-            <g id="anTicks"></g>
-            <text id="anSpeed" x="400" y="382" text-anchor="middle" font-size="110" font-weight="600" fill="#f2f2f2">4</text>
-            <text x="400" y="406" text-anchor="middle" font-size="18" fill="#8a8f98">км/год</text>
-            <g id="anNeedle" transform="translate(400 262) rotate(270)"><path id="anNeedleBody" d="M -26 -5 L 0 -9 L 118 -1.6 L 118 1.6 L 0 9 L -26 5 Z" fill="#e5322d"/></g>
-            <circle id="anHub" cx="400" cy="262" r="15" fill="#0b0c0e" stroke="#e5322d" stroke-width="3"/>
-
-            <text id="anBattText" x="100" y="204" text-anchor="middle" font-size="56" font-weight="600" fill="#f2f2f2">78%</text>
-            <text x="100" y="232" text-anchor="middle" font-size="18" fill="#8a8f98">заряд</text>
-            <g id="anSegs"></g>
-            <text id="anRange" x="100" y="336" text-anchor="middle" font-size="56" font-weight="600" fill="#f2f2f2">11,7</text>
-            <text x="100" y="366" text-anchor="middle" font-size="18" fill="#8a8f98">км запасу</text>
-
-            <!-- gear lever on the right, mirroring the left column -->
-            <rect x="672" y="164" width="56" height="196" rx="28" fill="#14161a" stroke="#2a2d34" stroke-width="2"/>
-            <text id="angR" x="700" y="210" text-anchor="middle" font-size="30" fill="#6b7079">R</text>
-            <text id="angN" x="700" y="276" text-anchor="middle" font-size="30" fill="#6b7079">N</text>
-            <text id="angD" x="700" y="342" text-anchor="middle" font-size="30" fill="#6b7079">D</text>
-          </svg>
-        </div>
-
         <!-- 2d. DRIVE · theme "Пригода": великий персонаж, бульбашки заряду, дорога -->
         <div class="layer" id="driveKids">
           <svg id="kdSvg" viewBox="0 0 800 480" role="img" aria-label="Тема Пригода: персонаж, швидкість, заряд-бульбашки, дорога"></svg>
@@ -580,7 +529,7 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
   <div class="card">
     <h3>Карта екранів</h3>
 <pre class="map">Заставка (2,4 с): герб із відблиском
-  └→ Їзда (5 тем, свайп ↑↓) ⇄ Радіо ⇄ Авто   свайп ←→
+  └→ Їзда (3 теми, свайп ↑↓) ⇄ Радіо ⇄ Авто   свайп ←→
        ├ рівень з CAN  → картка з персонажем
        ├ пульт активний → синя смуга згори
        ├ тривога       → повноекранне вікно
@@ -610,12 +559,10 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
   <div class="card wide">
     <h3>Теми приладів і вартість рендера</h3>
     <p style="margin-top:0">Три правила, які тримають ESP32-S3 на стелі дисплея (24 к/с): великі форми запечено в одну непрозору картинку; наживо змінюються лише малі непрозорі області (сегмент, стрілка, цифра); жодних сяйв, тіней і прозорих шарів на великих площах, і нічого не анімується на весь екран. Тому зміна рівня показується непрозорою карткою (≈48% екрана), а не повноекранним вікном: закриття перемальовує лише її площу. Кути в неї прямі навмисно: рушій LVGL не малює те, що під непрозорим об'єктом, лише коли той повністю закриває область, а заокруглений кут цього не робить (заміряно: заокруглена картка відкривалась у 2,4 раза повільніше).</p>
-    <p>Шкала швидкості завжди кінчається на ліміті активного рівня (3, 5 або 8 км/год; у задньому ході не більше 3): повна дуга, повна LED-смуга, стрілка в кінці шкали. На «Аналозі» риска й цифра на кожен км/год, циферблат перемальовується лише при зміні шкали. Окремої мітки ліміту нема, бо ліміт і є кінець шкали.</p>
+    <p>Шкала швидкості завжди кінчається на ліміті активного рівня (типово 3, 5 або 12 км/год; у задньому ході не більше 3): на «Кластері» дуга повна на ліміті. Окремої мітки ліміту нема, бо ліміт і є кінець шкали.</p>
     <table class="cost">
       <tr><th>Тема</th><th>Запечено в картинку</th><th>Малюється наживо</th><th>Кадр у русі (1024×600)</th></tr>
       <tr><td>Кластер</td><td>кола, риски, доріжки дуг, підписи (≈0,95 МБ)</td><td>три кольорові дуги, цифри</td><td>45–60 тис. пікс., 6–9 мс (заміряно на платі)</td></tr>
-      <tr><td>Спорт</td><td>нічого не треба: усе прямокутники без згладжування</td><td>до 4 сегментів смуги за кадр, цифра ≈237 пікс. заввишки, 10 сегментів заряду в картці</td><td>3–10 тис. пікс., ≈1–4 мс*</td></tr>
-      <tr><td>Аналог</td><td>циферблат із рисками й цифрами (≈0,5 МБ)</td><td>стрілка (товста лінія), цифра, смужка заряду</td><td>15–35 тис. пікс. копіювання запеченого фону плюс тонка лінія, ≈2–5 мс*</td></tr>
       <tr><td>Пригода</td><td>нічого не треба: тло рівне, усе прямокутники й кола</td><td>бульбашки, цифра, штрихи дороги, смуга запасу</td><td>3–10 тис. пікс., ≈1–4 мс*</td></tr>
       <tr><td>Авто</td><td>фото авто 400×234 на рівному тлі (≈0,19 МБ, те саме, що на сторінці «Авто»)</td><td>цифра, 10 сегментів заряду, значення запасу</td><td>3–10 тис. пікс., ≈1–4 мс*</td></tr>
     </table>
@@ -634,8 +581,6 @@ const S = {screen:'splash', page:'drive', theme:'cluster', modal:null, pedal:4, 
   tempL:38, tempR:41, wheel:18, brightness:100, pin:'1234', odo:42, trip:1.4, outdoor:12, outSensor:true, turn:'off', fault:false, allIcons:false};
 const THEMES = [
   {id:'cluster', layer:'drive',       name:'Кластер', hint:'Три циферблати, як у Porsche'},
-  {id:'sport',   layer:'driveSport',  name:'Спорт',   hint:'LED-смуга й велика цифра'},
-  {id:'analog',  layer:'driveAnalog', name:'Аналог',  hint:'Стрілка на класичній шкалі'},
   {id:'kids',    layer:'driveKids',   name:'Пригода', hint:'Великий персонаж і дорога'},
   {id:'auto',    layer:'driveAuto',   name:'Авто',    hint:'Фото авто й велика швидкість'},
 ];
@@ -967,7 +912,7 @@ SCENES.forEach(([n,f])=>{ const b=document.createElement('button'); b.className=
 /* ---------- themes ----------
  * Every theme follows the same render rules, they are what keeps the real ESP32-S3 at its 24 fps ceiling:
  *  1. big static shapes are baked into one opaque bitmap at start-up;
- *  2. live parts are small, opaque and change in small areas (a segment, a needle, a digit);
+ *  2. live parts are small, opaque and change in small areas (a segment, an arc, a digit);
  *  3. no glows, shadows or translucent layers; nothing animates across the whole screen. */
 const SVGNS='http://www.w3.org/2000/svg';
 const el=(tag,attrs,parent)=>{ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; };
@@ -1005,47 +950,6 @@ function updCluster(c){
   setArc($('rangeArc'), lost?0:c.dBatt);
   $('rangeText').textContent = lost ? '—' : fmt(S.battery*0.15);
   gearUpdate('g',24,20);
-}
-
-/* --- theme: Спорт (LED bar) --- */
-const spSeg=[], spBatt=[];
-function updSport(c){
-  const lost=c.lost, n=Math.round(c.frac*20);   /* the full bar is the effective limit */
-  const col=S.gear==='R'?'#c9ccd3':'#e5322d';
-  spSeg.forEach((r,i)=>{ setAttr(r,'fill', i<n?col:'#1f2228'); });
-  gearUpdate('spg',24,20);
-  setText($('spSpeed'), lost?'—':String(Math.round(c.dSpeed)));
-  const bc=c.low?'#d29922':'#3fb950';
-  spBatt.forEach((r,i)=>{ const on=!lost&&c.dBatt>=i*10+5; setAttr(r,'fill', on?bc:'#1f2228'); });
-  setText($('spBattText'), lost?'—':Math.round(c.dBatt)+'%');
-  setText($('spRange'), lost?'—':fmt(S.battery*0.15));
-}
-
-/* --- theme: Аналог (needle) --- */
-/* the dial is redrawn only when the scale changes (a level change, or the reverse gear's cap): 0..limit, a tick every 0.5 km/h (every 1 above 8), a numeral every 1 (every 2 above 8) */
-let anMax=-1;
-function anScale(max){
-  if(max===anMax) return; anMax=max;
-  const tk=$('anTicks'); tk.innerHTML='';
-  const u = max>8 ? 1 : 0.5;   /* a minor tick every 0.5 km/h up to 8, every 1 above (limits go up to 12) */
-  for(let i=0;i<=Math.round(max/u);i++){
-    const maj=i%2===0, a=150+240*(i*u)/max, p0=polar(400,262,maj?158:166,a), p1=polar(400,262,178,a);
-    el('line',{x1:p0[0].toFixed(1),y1:p0[1].toFixed(1),x2:p1[0].toFixed(1),y2:p1[1].toFixed(1),stroke:maj?'#c9ccd3':'#5b6069','stroke-width':maj?4:2,'stroke-linecap':'round'},tk);
-    if(maj){ const q=polar(400,262,138,a), t=el('text',{x:q[0].toFixed(1),y:q[1].toFixed(1),'text-anchor':'middle','dominant-baseline':'central','font-size':22,'font-weight':500,fill:'#c9ccd3'},tk); t.textContent=Math.round(i*u); }
-  }
-}
-const anSeg=[];
-function updAnalog(c){
-  const lost=c.lost, ncol=S.gear==='R'?'#c9ccd3':'#e5322d';
-  anScale(c.eff);
-  setAttr($('anNeedle'),'transform',`translate(400 262) rotate(${(150+240*c.frac).toFixed(1)})`);
-  setAttr($('anNeedleBody'),'fill',ncol); setAttr($('anHub'),'stroke',ncol);
-  gearUpdate('ang',40,30);
-  setText($('anSpeed'), lost?'—':String(Math.round(c.dSpeed)));
-  setAttr($('anBattText'),'fill', c.low?'#d29922':'#f2f2f2');
-  anSeg.forEach((r,i)=>{ const on=!lost&&c.dBatt>=i*10+5; setAttr(r,'fill', on?(c.low?'#d29922':'#3fb950'):'#1f2228'); });
-  setText($('anBattText'), lost?'—':Math.round(c.dBatt)+'%');
-  setText($('anRange'), lost?'—':fmt(S.battery*0.15));
 }
 
 /* --- theme: Пригода: for a child who cannot read yet: no words; the level is the character, the charge is the bubbles ---
@@ -1111,22 +1015,11 @@ function updAuto(c){
   setText($('auBattText'), lost?'—':Math.round(c.dBatt)+'%');
   setText($('auRange'), lost?'—':fmt(S.battery*0.15));
 }
-const UPD={cluster:updCluster, sport:updSport, analog:updAnalog, kids:updKids, auto:updAuto};
+const UPD={cluster:updCluster, kids:updKids, auto:updAuto};
 
 /* --- theme picker --- */
 const THUMBS={
   cluster:()=>`<rect width="800" height="480" fill="#0b0c0e"/><circle cx="114" cy="300" r="100" fill="#14161a"/><path d="M 49.9 337 A 74 74 0 1 1 178.1 337" pathLength="100" fill="none" stroke="#3fb950" stroke-width="14" stroke-linecap="round" stroke-dasharray="78 100"/><circle cx="686" cy="300" r="100" fill="#14161a"/><path d="M 621.9 337 A 74 74 0 1 1 750.1 337" pathLength="100" fill="none" stroke="#c9ccd3" stroke-width="14" stroke-linecap="round" stroke-dasharray="70 100"/><circle cx="400" cy="270" r="200" fill="#14161a" stroke="#2a2d34" stroke-width="3"/><path d="M 257.1 352.5 A 165 165 0 1 1 542.9 352.5" pathLength="100" fill="none" stroke="#e5322d" stroke-width="24" stroke-linecap="round" stroke-dasharray="40 100"/><text x="400" y="300" text-anchor="middle" font-size="130" font-weight="600" fill="#f2f2f2">5</text>`,
-  sport:()=>`<rect width="800" height="480" fill="#0b0c0e"/>`
-    +Array.from({length:20},(_,i)=>`<rect x="${42+i*36}" y="84" width="32" height="46" rx="6" fill="${i<10?'#e5322d':'#1f2228'}"/>`).join('')
-    +`<text x="221" y="346" text-anchor="middle" font-size="190" font-weight="600" fill="#f2f2f2">5</text>`
-    +`<rect x="440" y="150" width="318" height="122" rx="16" fill="#14161a" stroke="#2a2d34" stroke-width="2"/><rect x="440" y="288" width="318" height="122" rx="16" fill="#14161a" stroke="#2a2d34" stroke-width="2"/>`
-    +Array.from({length:10},(_,i)=>`<rect x="${460+i*28}" y="216" width="22" height="34" rx="5" fill="${i<7?'#3fb950':'#1f2228'}"/>`).join('')
-    +`<text x="460" y="386" font-size="56" font-weight="600" fill="#f2f2f2">11,7</text>`,
-  analog:()=>`<rect width="800" height="480" fill="#0b0c0e"/><circle cx="400" cy="262" r="198" fill="#14161a" stroke="#2a2d34" stroke-width="3"/>`
-    +Array.from({length:11},(_,i)=>{ const a=150+24*i, p0=polar(400,262,148,a), p1=polar(400,262,172,a); return `<line x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${p1[0].toFixed(1)}" y2="${p1[1].toFixed(1)}" stroke="#c9ccd3" stroke-width="6"/>`; }).join('')
-    +`<g transform="translate(400 262) rotate(282)"><path d="M -26 -5 L 0 -9 L 148 -1.6 L 148 1.6 L 0 9 L -26 5 Z" fill="#e5322d"/></g><circle cx="400" cy="262" r="16" fill="#0b0c0e" stroke="#e5322d" stroke-width="4"/>`
-    +`<rect x="62" y="120" width="40" height="280" rx="14" fill="#1f2228"/><rect x="62" y="180" width="40" height="220" rx="14" fill="#3fb950"/>`
-    +`<text x="400" y="352" text-anchor="middle" font-size="64" font-weight="600" fill="#f2f2f2">5</text>`,
   kids:()=>`<rect width="800" height="480" fill="#0b0c0e"/><line x1="40" y1="364" x2="760" y2="364" stroke="#2a2d34" stroke-width="3"/>`
     +Array.from({length:10},(_,i)=>`<circle cx="${70+i*38}" cy="88" r="15" fill="${i<7?'#3fb950':'#1f2228'}"/>`).join('')
     +`<use href="#hare" transform="translate(110 191) scale(1.7)"/><text x="560" y="290" text-anchor="middle" font-size="170" font-weight="600" fill="#f2f2f2">5</text>`
@@ -1139,12 +1032,9 @@ THUMBS.auto=()=>`<rect width="800" height="480" fill="#0b0c0e"/><image href="ass
 function setTheme(id){ S.theme=id; syncControls(); applyLayers(); }
 function updateThemeCards(){ [...$('thGrid').children].forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===S.theme)); }
 function initThemes(){
-  for(let i=0;i<10;i++) anSeg.push(el('rect',{x:17+i*17,y:246,width:14,height:20,rx:4,fill:'#1f2228'},$('anSegs')));
   autoRender();
   document.querySelectorAll('[data-char]').forEach(g=>{ g.innerHTML=charG(g.dataset.char); });
   kidsRender();
-  for(let i=0;i<20;i++) spSeg.push(el('rect',{x:42+i*36,y:84,width:32,height:46,rx:6,fill:'#1f2228'},$('spBar')));
-  for(let i=0;i<10;i++) spBatt.push(el('rect',{x:460+i*28,y:232,width:22,height:34,rx:5,fill:'#1f2228'},$('spBatt')));
   THEMES.forEach(t=>{
     const b=document.createElement('button'); b.className='th-card'; b.dataset.t=t.id;
     b.innerHTML=`<svg class="th-thumb" viewBox="0 0 800 480" aria-hidden="true">${THUMBS[t.id]()}</svg><div class="th-name">${t.name}</div><div class="th-hint">${t.hint}</div>`;

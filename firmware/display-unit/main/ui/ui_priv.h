@@ -41,7 +41,6 @@ void ui_arc_set_pct(lv_obj_t *arc, float pct);
 lv_obj_t *ui_button(lv_obj_t *parent, const lv_font_t *font, const char *txt, lv_event_cb_t cb, void *user);
 void ui_set_color_cache(lv_obj_t *obj, uint32_t color, lv_style_selector_t sel, bool text);
 void ui_pulse(lv_obj_t *obj, bool on, lv_style_selector_t part);
-void ui_line_set(lv_obj_t *line, lv_point_precise_t *pts, int n, int width);   /* tight object around absolute points */
 void ui_set_bg(lv_obj_t *obj, uint32_t color);           /* only touches the style when the colour changes */
 /* 's' small with alpha (settings rows), 't' tiny top-bar sprite, 'c' level-card sprite and 'k' Kids sprite (all opaque, on their background colour) */
 const lv_image_dsc_t *ui_char_img(int level, char size);
@@ -49,8 +48,8 @@ const lv_image_dsc_t *ui_char_flipped(int level, bool big);   /* mirrored 't' ('
 void ui_char_flip_release(bool big);                          /* free it when reverse gear ends */
 void fmt_num(char *buf, size_t n, float v, int decimals);  /* decimal comma, drops ",0" when decimals<0 */
 
-/* ---- gauge themes: the same data, four looks (see the design prototype) ---- */
-typedef enum { THEME_CLUSTER, THEME_SPORT, THEME_ANALOG, THEME_KIDS, THEME_AUTO, THEME_COUNT } theme_t;
+/* ---- gauge themes: the same data, three looks (see the design prototype) ---- */
+typedef enum { THEME_CLUSTER, THEME_KIDS, THEME_AUTO, THEME_COUNT } theme_t;
 extern const char *const THEME_NAMES[THEME_COUNT];
 
 /* everything a theme needs for one frame, computed once in ui_theme.c */
@@ -74,8 +73,6 @@ void gear_create_v(lv_obj_t *lbl[3], lv_obj_t *parent, int x, int y0, int dy);
 void gear_set_v(lv_obj_t *lbl[3], int x, int y0, int dy, const lv_font_t *on, const lv_font_t *off);
 
 void cluster_create(lv_obj_t *parent);  void cluster_update(const drive_ctx_t *c);
-void sport_create(lv_obj_t *parent);    void sport_update(const drive_ctx_t *c);
-void analog_create(lv_obj_t *parent);   void analog_update(const drive_ctx_t *c);
 void kids_create(lv_obj_t *parent);     void kids_update(const drive_ctx_t *c);
 void auto_create(lv_obj_t *parent);     void auto_update(const drive_ctx_t *c);
 
@@ -86,6 +83,8 @@ void char_set_pos(char_ctl_t *c, int x, int y);
 void char_update(char_ctl_t *c, const drive_ctx_t *ctx);
 
 /* screens */
+void radio_create(lv_obj_t *parent);
+void radio_update(void);
 void car_create(lv_obj_t *parent);
 void car_update(void);
 void charge_create(lv_obj_t *parent);
@@ -109,7 +108,7 @@ void demo_open(void);   /* remembers where it was opened from */
 
 /* navigation (ui.c) */
 typedef enum { SCR_SPLASH, SCR_MAIN } scr_t;
-typedef enum { PAGE_DRIVE, PAGE_CAR } page_t;
+typedef enum { PAGE_DRIVE, PAGE_RADIO, PAGE_CAR } page_t;   /* swipe order */
 typedef enum { MODAL_NONE, MODAL_PIN, MODAL_SETTINGS, MODAL_THEMES, MODAL_DEMO } modal_t;
 
 typedef struct {
@@ -117,7 +116,7 @@ typedef struct {
     page_t page;
     modal_t modal;
     alert_t alert;
-    lv_obj_t *l_splash, *l_theme[THEME_COUNT], *l_chrome, *l_car, *l_charge, *l_level, *l_alert, *l_pin, *l_settings, *l_themes, *l_demo;
+    lv_obj_t *l_splash, *l_theme[THEME_COUNT], *l_chrome, *l_radio, *l_car, *l_charge, *l_level, *l_alert, *l_pin, *l_settings, *l_themes, *l_demo;
     lv_obj_t *hold, *dim, *dev_btn;
 } ui_nav_t;
 
@@ -130,6 +129,10 @@ void ui_raise(alert_t a);
 void ui_set_level(int level);
 void ui_set_theme(int theme, bool save);   /* wraps around; save = remember the choice */
 void ui_set_brightness(int pct);
-void ui_scene(int idx);
-extern const char *const UI_SCENES[];
-extern const int UI_SCENE_COUNT;
+typedef enum {
+    SCENE_SPLASH, SCENE_DRIVE, SCENE_LIMIT, SCENE_REVERSE, SCENE_LEVEL, SCENE_LOWBAT, SCENE_OVERHEAT,
+    SCENE_NO_CAN, SCENE_CAR, SCENE_CHARGING, SCENE_TURN_LEFT, SCENE_TURN_RIGHT, SCENE_HAZARD, SCENE_FAULT,
+    SCENE_ALL_ICONS, SCENE_COUNT
+} scene_t;
+void ui_scene(scene_t scene);
+extern const char *const UI_SCENES[SCENE_COUNT];
