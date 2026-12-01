@@ -1,0 +1,12 @@
+[Unit]
+Description=OpenOCD for the vehicle ECU (ST-Link, RTT on 9090, Tcl on 6666, GDB on 3333)
+StartLimitIntervalSec=0
+
+[Service]
+User=%i
+ExecStart=/usr/bin/openocd -f /etc/car-rig/rtt-console.cfg
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

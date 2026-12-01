@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# Remote bench: build on the Mac, flash and read consoles through the Raspberry Pi next to the car.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+HOST="${RIG_HOST:-car-pi.local}"
+REMOTE_DIR=/tmp/car-rig
+ESP_BAUD="${RIG_ESP_BAUD:-460800}"
+CAL_ADDR=0x0807F000
+CAL_SIZE=4096
+SSH_OPTS=(-o ControlMaster=auto -o "ControlPath=$HOME/.ssh/car-rig-%C" -o ControlPersist=10m)
+
+usage() {
+    cat <<'EOF'
+Usage: rig COMMAND
+
+  setup                        install OpenOCD, esptool and udev rules on the Pi
+  ports                        list serial ports on the Pi with their serial numbers
+  flash ecu [ELF] [--motors-off]
+                               flash the ECU keeping the calibration page (default: Debug ELF)
+  flash gateway|comfort|display
+                               flash an ESP32-S3 from its build/ (idf.py build first)
+  console gateway|comfort|display
+                               interactive serial console (exit: Ctrl+])
+  log gateway|comfort|display SECONDS [--reset]
+                               print the serial output for SECONDS, optionally after a reset
+  rtt                          ECU RTT stream (Ctrl+C to stop)
+  tunnel                       forward OpenOCD ports 3333/6666/9090 to localhost
+
+Environment: RIG_HOST (default car-pi.local), RIG_ESP_BAUD (default 460800).
+EOF
+}
+
+die() {
+    echo "rig: $*" >&2
+    exit 1
+}
+
+ssh_pi() {
+    ssh "${SSH_OPTS[@]}" "$HOST" "$@"
+}
+
+esp_dir() {
+    case "$1" in
+        gateway) echo remote-gateway ;;
+        comfort) echo comfort-module ;;
+        display) echo display-unit ;;
+        *) die "unknown block '$1' (gateway, comfort, display)" ;;
+    esac
+}
+
+tunnel() {
+    if nc -z 127.0.0.1 6666 2>/dev/null; then
+        return
+    fi
+    ssh -f -N -o ExitOnForwardFailure=yes \
+        -L 3333:127.0.0.1:3333 -L 6666:127.0.0.1:6666 -L 9090:127.0.0.1:9090 "$HOST"
+}
+
+rpc() {
+    python3 "$ROOT/tools/bench/openocd_rpc.py" "$1"
+}
+
+confirm_motors_off() {
+    if [ "$1" = 1 ]; then
+        return
+    fi
+    if [ ! -t 0 ]; then
+        die "ECU flashing halts the MCU: switch motor power off and pass --motors-off"
+    fi
+    read -r -p "Motor power is off? [y/N] " answer
+    [ "$answer" = y ] || die "aborted"
+}
+
+flash_ecu() {
+    local elf="$ROOT/firmware/vehicle-ecu/build/Debug/vehicle-ecu.elf" motors_off=0 arg
+    for arg in "$@"; do
+        case "$arg" in
+            --motors-off) motors_off=1 ;;
+            *) elf="$arg" ;;
+        esac
+    done
+    [ -f "$elf" ] || die "no $elf"
+    confirm_motors_off "$motors_off"
+    tunnel
+    ssh_pi mkdir -p "$REMOTE_DIR"
+    scp -q "${SSH_OPTS[@]}" "$elf" "$HOST:$REMOTE_DIR/vehicle-ecu.elf"
+
+    rpc "dump_image $REMOTE_DIR/cal-before.bin $CAL_ADDR $CAL_SIZE" >/dev/null
+    rpc "rtt stop" >/dev/null || true
+    rpc "program $REMOTE_DIR/vehicle-ecu.elf verify reset" || die "programming failed"
+    rpc "dump_image $REMOTE_DIR/cal-after.bin $CAL_ADDR $CAL_SIZE" >/dev/null
+    if ! ssh_pi cmp -s "$REMOTE_DIR/cal-before.bin" "$REMOTE_DIR/cal-after.bin"; then
+        mkdir -p "$ROOT/.local/rig"
+        local saved
+        saved="$ROOT/.local/rig/cal-before-$(date +%Y%m%d-%H%M%S).bin"
+        scp -q "${SSH_OPTS[@]}" "$HOST:$REMOTE_DIR/cal-before.bin" "$saved"
+        die "calibration page changed; the copy before flashing is $saved"
+    fi
+    echo "calibration page unchanged"
+    sleep 1
+    rpc "rtt start" >/dev/null || echo "rig: RTT control block not found yet, run 'rig flash' again or restart OpenOCD" >&2
+}
+
+flash_esp() {
+    local block="$1" build
+    build="$ROOT/firmware/$(esp_dir "$block")/build"
+    [ -f "$build/flash_args" ] || die "no $build/flash_args, run idf.py build first"
+    ssh_pi mkdir -p "$REMOTE_DIR/$block"
+    { echo flash_args; awk 'NR > 1 { print $2 }' "$build/flash_args"; } |
+        rsync -a --files-from=- -e "ssh ${SSH_OPTS[*]}" "$build/" "$HOST:$REMOTE_DIR/$block/"
+    ssh_pi "cd $REMOTE_DIR/$block && ~/.local/bin/esptool --chip esp32s3 -p /dev/car-$block -b $ESP_BAUD write-flash @flash_args"
+}
+
+command="${1:-}"
+shift || true
+case "$command" in
+    setup)
+        ssh_pi mkdir -p "$REMOTE_DIR/setup"
+        scp -q "${SSH_OPTS[@]}" "$ROOT"/tools/rig/pi/* "$ROOT/firmware/vehicle-ecu/tools/rtt-console.cfg" \
+            "$HOST:$REMOTE_DIR/setup/"
+        ssh_pi -t "bash $REMOTE_DIR/setup/setup.sh"
+        ;;
+    ports)
+        ssh_pi bash -s <<'EOF'
+for dev in /dev/ttyACM* /dev/ttyUSB*; do
+    [ -e "$dev" ] || continue
+    echo "$dev $(udevadm info -q property -n "$dev" | grep -E '^ID_(SERIAL_SHORT|MODEL)=' | tr '\n' ' ')"
+done
+ls -l /dev/car-* 2>/dev/null || echo "no /dev/car-* links: fill tools/rig/pi/99-car-rig.rules and run rig setup"
+EOF
+        ;;
+    flash)
+        [ $# -ge 1 ] || die "flash what? (ecu, gateway, comfort, display)"
+        block="$1"
+        shift
+        if [ "$block" = ecu ]; then
+            flash_ecu "$@"
+        else
+            flash_esp "$block"
+        fi
+        ;;
+    console)
+        [ $# -eq 1 ] || die "console gateway|comfort|display"
+        esp_dir "$1" >/dev/null
+        ssh_pi -t "python3 -m serial.tools.miniterm --raw --eol CR --rts 0 --dtr 0 /dev/car-$1 115200"
+        ;;
+    log)
+        [ $# -ge 2 ] || die "log gateway|comfort|display SECONDS [--reset]"
+        esp_dir "$1" >/dev/null
+        ssh_pi python3 - "/dev/car-$1" "$2" "${3:-}" <"$ROOT/tools/rig/serial_log.py"
+        ;;
+    rtt)
+        tunnel
+        exec nc 127.0.0.1 9090
+        ;;
+    tunnel)
+        tunnel
+        ;;
+    *)
+        usage
+        [ -z "$command" ] || [ "$command" = help ] || exit 2
+        ;;
+esac

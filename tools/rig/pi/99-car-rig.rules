@@ -1,0 +1,5 @@
+# Stable /dev/car-* names for the ESP32-S3 boards. Serial numbers: `rig ports`.
+# A USB-UART bridge without a serial number (CH340) needs ENV{ID_PATH} of the Pi port instead.
+SUBSYSTEM=="tty", ENV{ID_SERIAL_SHORT}=="GATEWAY_SERIAL", SYMLINK+="car-gateway"
+SUBSYSTEM=="tty", ENV{ID_SERIAL_SHORT}=="COMFORT_SERIAL", SYMLINK+="car-comfort"
+SUBSYSTEM=="tty", ENV{ID_SERIAL_SHORT}=="DISPLAY_SERIAL", SYMLINK+="car-display"
