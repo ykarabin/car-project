@@ -1261,7 +1261,7 @@ function feetColor(t,still){
  * (dash arc, door lines) and the footwell glow. The glows are white masks tinted per pixel: the strip colour
  * depends on u, so a rainbow runs along the arc. Rendering keeps the base and per-pixel mask strength and u
  * once per canvas size, then adds a 64-entry palette of the effect per frame. */
-const CAB_D = 40/(40+30);   /* half of the dash (40 of 80 LEDs) against one door (30): the dash share of the effect path */
+const CAB_D = 31/(31+32);   /* half of the dash (31 of 63 LEDs) against one door (32): the dash share of the effect path */
 const CAB_SRC = {base:'assets/cabin-top.webp', strips:'assets/cabin-strips.webp', feet:'assets/cabin-feet.webp'};
 const CAB_CROP = {x:70, y:72, w:1396, h:952};   /* the car without the transparent margins of the 1536x1024 layers */
 let cabImgs = null;

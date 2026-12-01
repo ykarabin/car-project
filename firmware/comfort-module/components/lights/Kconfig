@@ -18,12 +18,12 @@ menu "Comfort module ambient light"
     config LIGHTS_DASH_LEDS
         int "LEDs on the dash strip"
         range 2 300
-        default 80
+        default 63
 
     config LIGHTS_DOOR_LEDS
         int "LEDs on one door strip"
         range 1 150
-        default 30
+        default 32
 
     config LIGHTS_FEET_LEDS
         int "LEDs on one footwell strip"
@@ -33,9 +33,11 @@ menu "Comfort module ambient light"
     config LIGHTS_MA_PER_CHANNEL
         int "Current of one colour channel of one LED at full, mA"
         range 5 30
-        default 20
+        default 12
         help
-            Used to estimate the current of a frame. WS2812 draws about 20 mA per channel; measure yours.
+            Used to estimate the current of a frame. Measured on the car's strips (135 small LEDs, cool white):
+            12 mA matches the supply at half drive (2.38 A) and reads about 10 % high at full (3.59 A for a
+            4.0 A estimate), so the limit errs on the safe side.
 
     config LIGHTS_LIMIT_MA
         int "Current limit for all strips together, mA"

@@ -19,7 +19,7 @@ OUT = os.path.join(ROOT, "main", "assets")
 W, H = 420, 286                      # the card picture: 336 x 229 design units
 CROP = (70, 72, 1396, 952)           # the car inside the 1536 x 1024 layers
 CARD = (0x14, 0x16, 0x1A)
-DASH_SHARE = 1000 * 40 // (40 + 30)  # half the dash (40 LEDs) against one door (30), per mille
+DASH_SHARE = 1000 * 31 // (31 + 32)  # half the dash (31 of 63 LEDs) against one door (32), per mille
 THRESHOLD = 4
 # the wheel and the seat backs stand above the footwell glow, in source pixels: the rim between two ellipses
 # (cx, cy, rx, ry) with a soft shadow below, the lower spoke, the seat outlines
