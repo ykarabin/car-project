@@ -87,7 +87,7 @@ static void get_text(char *dst, const uint8_t *p, size_t width)
     dst[width] = '\0';
 }
 
-#define REQ_LEN 7U
+#define REQ_LEN 8U
 
 int comfort_encode_request(uint8_t *buf, size_t size, const comfort_request_t *req)
 {
@@ -99,8 +99,9 @@ int comfort_encode_request(uint8_t *buf, size_t size, const comfort_request_t *r
     p[1] = req->cmd;
     put16(&p[2], (uint16_t)req->arg);
     p[4] = req->car;
-    p[5] = req->want;
-    p[6] = req->index;
+    p[5] = req->speed;
+    p[6] = req->want;
+    p[7] = req->index;
     return frame_close(buf, size, COMFORT_MSG_REQUEST, REQ_LEN);
 }
 
@@ -114,8 +115,9 @@ bool comfort_decode_request(const uint8_t *buf, size_t size, comfort_request_t *
     req->cmd = p[1];
     req->arg = (int16_t)get16(&p[2]);
     req->car = p[4];
-    req->want = p[5];
-    req->index = p[6];
+    req->speed = p[5];
+    req->want = p[6];
+    req->index = p[7];
     return true;
 }
 
@@ -184,5 +186,57 @@ bool comfort_decode_station(const uint8_t *buf, size_t size, comfort_station_t *
     stn->freq = get16(&p[2]);
     stn->rssi = p[4];
     get_text(stn->ps, &p[5], COMFORT_PS_LEN);
+    return true;
+}
+
+/* ---- light ---- */
+#define LIGHT_LEN 7U
+#define LIGHT_CABIN 0x01U
+#define LIGHT_SYNC 0x02U
+#define LIGHT_READY 0x04U
+#define LIGHT_FEET 0x08U
+
+int comfort_encode_light(uint8_t *buf, size_t size, const comfort_light_state_t *light)
+{
+    if ((light == NULL) || (buf == NULL) || (size < (HDR + LIGHT_LEN + CRC))) {
+        return -1;
+    }
+    uint8_t *p = &buf[HDR];
+    uint32_t flags = 0U;
+    flags |= light->light.cabin_on ? LIGHT_CABIN : 0U;
+    flags |= light->light.feet_on ? LIGHT_FEET : 0U;
+    flags |= light->light.feet_sync ? LIGHT_SYNC : 0U;
+    flags |= light->ready ? LIGHT_READY : 0U;
+    p[0] = light->ack_seq;
+    p[1] = (uint8_t)flags;
+    p[2] = light->light.fx;
+    p[3] = light->light.cabin;
+    p[4] = light->light.feet;
+    p[5] = light->light.cabin_bright;
+    p[6] = light->light.feet_bright;
+    return frame_close(buf, size, COMFORT_MSG_LIGHT, LIGHT_LEN);
+}
+
+bool comfort_decode_light(const uint8_t *buf, size_t size, comfort_light_state_t *light)
+{
+    const uint8_t *p = payload(buf, size, COMFORT_MSG_LIGHT, LIGHT_LEN);
+    if ((p == NULL) || (light == NULL)) {
+        return false;
+    }
+    comfort_light_state_t out;
+    out.ack_seq = p[0];
+    out.ready = (p[1] & LIGHT_READY) != 0U;
+    out.light.cabin_on = (p[1] & LIGHT_CABIN) != 0U;
+    out.light.feet_on = (p[1] & LIGHT_FEET) != 0U;
+    out.light.feet_sync = (p[1] & LIGHT_SYNC) != 0U;
+    out.light.fx = p[2];
+    out.light.cabin = p[3];
+    out.light.feet = p[4];
+    out.light.cabin_bright = p[5];
+    out.light.feet_bright = p[6];
+    if (!comfort_light_valid(&out.light)) {
+        return false;
+    }
+    *light = out;
     return true;
 }

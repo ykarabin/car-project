@@ -15,16 +15,17 @@ static void test_request_round_trip(void)
                                   .cmd = COMFORT_CMD_TUNE,
                                   .arg = 10160,
                                   .car = COMFORT_CAR_ALERT | COMFORT_CAR_LIGHTS,
+                                  .speed = 200U,
                                   .want = COMFORT_MSG_STATION,
                                   .index = 7U};
     uint8_t buf[COMFORT_FRAME_MAX];
     const int n = comfort_encode_request(buf, sizeof buf, &in);
-    assert(n == 12);
+    assert(n == 13);
     assert(buf[0] == COMFORT_SOF && comfort_frame_type(buf, (size_t)n) == COMFORT_MSG_REQUEST);
     comfort_request_t out;
     assert(comfort_decode_request(buf, (size_t)n, &out));
     assert(out.seq == in.seq && out.cmd == in.cmd && out.arg == in.arg && out.car == in.car);
-    assert(out.want == in.want && out.index == in.index);
+    assert(out.want == in.want && out.index == in.index && out.speed == in.speed);
 
     const comfort_request_t neg = {.cmd = COMFORT_CMD_STEP, .arg = -1};
     assert(comfort_encode_request(buf, sizeof buf, &neg) > 0);
@@ -70,6 +71,35 @@ static void test_station_round_trip(void)
     assert(strcmp(out.ps, "12345678") == 0);
 }
 
+static void test_light_round_trip(void)
+{
+    const comfort_light_state_t in = {.ack_seq = 9U,
+                                      .ready = true,
+                                      .light = {.cabin_on = false,
+                                                .feet_on = true,
+                                                .fx = COMFORT_FX_WAVE,
+                                                .cabin = 9U,
+                                                .feet = 2U,
+                                                .feet_sync = false,
+                                                .cabin_bright = 7U,
+                                                .feet_bright = 3U}};
+    uint8_t buf[COMFORT_FRAME_MAX];
+    const int n = comfort_encode_light(buf, sizeof buf, &in);
+    assert(n > 0);
+    comfort_light_state_t out;
+    assert(comfort_decode_light(buf, sizeof buf, &out));
+    assert(out.ack_seq == 9U && out.ready && !out.light.feet_sync);
+    assert(!out.light.cabin_on && out.light.feet_on);
+    assert(out.light.fx == COMFORT_FX_WAVE && out.light.cabin == 9U && out.light.feet == 2U &&
+           out.light.cabin_bright == 7U && out.light.feet_bright == 3U);
+
+    comfort_light_state_t bad = in;
+    bad.light.cabin =
+        COMFORT_LIGHT_COLOURS; /* out of range: the frame is fine, the content is not */
+    assert(comfort_encode_light(buf, sizeof buf, &bad) > 0);
+    assert(!comfort_decode_light(buf, sizeof buf, &out));
+}
+
 static void test_rejects_damage(void)
 {
     const comfort_request_t in = {
@@ -103,6 +133,7 @@ int main(void)
     test_request_round_trip();
     test_state_round_trip_and_padding();
     test_station_round_trip();
+    test_light_round_trip();
     test_rejects_damage();
     return 0;
 }

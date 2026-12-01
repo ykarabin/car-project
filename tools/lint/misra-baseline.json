@@ -1,6 +1,7 @@
 {
   "misra-c2012-10.1": {
     "firmware/comfort-module/components/comfort_slave/comfort_slave.c": 3,
+    "firmware/comfort-module/components/lights/lights.c": 6,
     "firmware/comfort-module/components/radio/radio.c": 8,
     "firmware/comfort-module/components/si4703/si4703.c": 3,
     "firmware/comfort-module/main/main.c": 2,
@@ -10,6 +11,7 @@
   },
   "misra-c2012-10.4": {
     "firmware/comfort-module/components/comfort_slave/comfort_slave.c": 5,
+    "firmware/comfort-module/components/lights/lights.c": 6,
     "firmware/comfort-module/components/radio/radio.c": 8,
     "firmware/comfort-module/components/si4703/si4703.c": 3,
     "firmware/comfort-module/main/main.c": 2,

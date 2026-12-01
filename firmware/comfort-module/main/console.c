@@ -9,6 +9,7 @@
 #include "driver/uart_vfs.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "lights.h"
 #include "radio.h"
 
 #define LINE_SIZE 64U
@@ -41,6 +42,20 @@ static void print_list(void)
     }
 }
 
+static void print_light(void)
+{
+    static const char *const FX[COMFORT_FX_COUNT] = {"solid", "rainbow", "wave", "speed"};
+    comfort_light_state_t s;
+    lights_get_state(&s);
+    (void)printf("light fx %s  cabin %s colour %u bright %u  feet %s colour %u%s bright %u  strips "
+                 "%s  ~%u mA\n",
+                 FX[s.light.fx % COMFORT_FX_COUNT], s.light.cabin_on ? "on" : "off",
+                 (unsigned)s.light.cabin, (unsigned)s.light.cabin_bright,
+                 s.light.feet_on ? "on" : "off", (unsigned)s.light.feet,
+                 s.light.feet_sync ? " (as cabin)" : "", (unsigned)s.light.feet_bright,
+                 s.ready ? "ok" : "FAIL", (unsigned)lights_current_ma());
+}
+
 static void run_console(const console_command_t *c)
 {
     comfort_state_t st;
@@ -52,14 +67,30 @@ static void run_console(const console_command_t *c)
         break;
     case CONSOLE_LIST: print_list(); break;
     case CONSOLE_STATUS: print_status(); break;
+    case CONSOLE_LIGHT: lights_command(c->cmd, c->arg); break;
+    case CONSOLE_LIGHT_TEST: lights_test_solid(c->rgb[0], c->rgb[1], c->rgb[2]); break;
+    case CONSOLE_LIGHT_RUN: lights_test_run(); break;
+    case CONSOLE_LIGHT_STOP: lights_test_off(); break;
+    case CONSOLE_LIGHT_STATUS: print_light(); break;
     case CONSOLE_HELP:
-        (void)printf("? f 101.6 | + - | u d | n p | v 0..15 | m | scan stop | fav | list | st\n");
+        (void)printf(
+            "radio: f 101.6 | + - | u d | n p | v 0..15 | m | scan stop | fav | list | st\n"
+            "light: lt | lt cabin on|off | lt feet on|off | lt fx solid|rainbow|wave|speed | lt "
+            "sync\n"
+            "       lt c 0..11 | lt f 0..11 | lt b 1..10 | lt fb 1..10 | lt test R G B | lt run | "
+            "lt stop\n");
         break;
     default: break;
     }
     if ((c->action == CONSOLE_RADIO) || (c->action == CONSOLE_FAV)) {
         vTaskDelay(pdMS_TO_TICKS(STATUS_DELAY_MS));
         print_status();
+    } else if ((c->action == CONSOLE_LIGHT) || (c->action == CONSOLE_LIGHT_TEST) ||
+               (c->action == CONSOLE_LIGHT_STOP)) {
+        vTaskDelay(pdMS_TO_TICKS(STATUS_DELAY_MS));
+        print_light();
+    } else {
+        /* nothing more to show */
     }
 }
 

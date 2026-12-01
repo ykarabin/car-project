@@ -109,7 +109,7 @@ static void slave_task(void *context)
 esp_err_t comfort_slave_start(const comfort_slave_handlers_t *handlers)
 {
     if ((handlers == NULL) || (handlers->command == NULL) || (handlers->car == NULL) ||
-        (handlers->state == NULL) || (handlers->station == NULL) ||
+        (handlers->state == NULL) || (handlers->station == NULL) || (handlers->light == NULL) ||
         !GPIO_IS_VALID_GPIO(CONFIG_COMFORT_SLAVE_SDA_GPIO) ||
         !GPIO_IS_VALID_GPIO(CONFIG_COMFORT_SLAVE_SCL_GPIO) ||
         (CONFIG_COMFORT_SLAVE_SDA_GPIO == CONFIG_COMFORT_SLAVE_SCL_GPIO)) {

@@ -1,0 +1,47 @@
+menu "Comfort module ambient light"
+
+    config LIGHTS_DASH_GPIO
+        int "Dash strip data GPIO"
+        range 0 48
+        default 2
+
+    config LIGHTS_DOORS_GPIO
+        int "Door strips data GPIO (both doors in parallel)"
+        range 0 48
+        default 15
+
+    config LIGHTS_FEET_GPIO
+        int "Footwell strips data GPIO (both in parallel)"
+        range 0 48
+        default 1
+
+    config LIGHTS_DASH_LEDS
+        int "LEDs on the dash strip"
+        range 2 300
+        default 80
+
+    config LIGHTS_DOOR_LEDS
+        int "LEDs on one door strip"
+        range 1 150
+        default 30
+
+    config LIGHTS_FEET_LEDS
+        int "LEDs on one footwell strip"
+        range 1 30
+        default 4
+
+    config LIGHTS_MA_PER_CHANNEL
+        int "Current of one colour channel of one LED at full, mA"
+        range 5 30
+        default 20
+        help
+            Used to estimate the current of a frame. WS2812 draws about 20 mA per channel; measure yours.
+
+    config LIGHTS_LIMIT_MA
+        int "Current limit for all strips together, mA"
+        range 200 10000
+        default 4000
+        help
+            Frames that would draw more are dimmed as a whole. Set it below what the 5 V supply delivers.
+
+endmenu

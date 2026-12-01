@@ -1,5 +1,6 @@
 #include "comfort_slave.h"
 #include "console.h"
+#include "lights.h"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_system.h"
@@ -8,6 +9,22 @@
 
 /* Entry point called by ESP-IDF after start-up. */
 void app_main(void);
+
+/* the display's commands: the light ones to the lights, the rest to the radio */
+static void on_command(uint8_t cmd, int16_t arg)
+{
+    if (cmd >= (uint8_t)COMFORT_CMD_LIGHT_POWER) {
+        lights_command(cmd, arg);
+    } else {
+        radio_command(cmd, arg);
+    }
+}
+
+static void on_car(uint8_t car, uint8_t speed)
+{
+    radio_set_car(car);
+    lights_set_car(car, speed);
+}
 
 static void require(esp_err_t err, const char *what)
 {
@@ -26,11 +43,13 @@ void app_main(void)
     }
     require(err, "nvs");
     require(radio_start(), "radio");
+    require(lights_start(), "lights");
     static const comfort_slave_handlers_t handlers = {
-        .command = radio_command,
-        .car = radio_set_car,
+        .command = on_command,
+        .car = on_car,
         .state = radio_get_state,
         .station = radio_get_station,
+        .light = lights_get_state,
     };
     require(comfort_slave_start(&handlers), "display link");
     require(console_start(), "console");
