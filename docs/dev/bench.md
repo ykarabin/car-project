@@ -66,13 +66,16 @@ Gateway і модуль комфорту живляться від USB, разо
 
 Перше налаштування:
 
-1. Raspberry Pi OS Lite, ім'я `car-pi`, SSH за ключем, Pi у тій самій мережі.
-   Інше ім'я — змінна `RIG_HOST`.
-2. `tools/rig/rig ports` — серійні номери плат; вписати їх у
-   [`tools/rig/pi/99-car-rig.rules`](../../tools/rig/pi/99-car-rig.rules).
-3. `tools/rig/rig setup` — OpenOCD, esptool, pyserial, udev-правила, сервіс
+1. Pi з Raspberry Pi OS, SSH за ключем. `rig` ходить на SSH-хост `pi4b`:
+   адреса, користувач і ключ — у локальному `~/.ssh/config`, не в репозиторії;
+   інший хост — змінна `RIG_HOST`.
+2. `tools/rig/rig ports` — серійні номери плат. Скопіювати шаблон
+   [`tools/rig/pi/99-car-rig.rules`](../../tools/rig/pi/99-car-rig.rules) у
+   `.local/rig/99-car-rig.rules` (поза git) і вписати номери туди.
+3. `tools/rig/rig setup` — OpenOCD, esptool, pyserial, udev-правила з `.local/rig/`, сервіс
    `openocd-ecu@<user>` з [`rtt-console.cfg`](../../firmware/vehicle-ecu/tools/rtt-console.cfg).
    Після першого запуску перелогінитись на Pi (групи `dialout`, `plugdev`).
+   Без ST-Link сервіс перезапускається раз на 10 с — так і має бути.
 
 Робота:
 
@@ -80,7 +83,7 @@ Gateway і модуль комфорту живляться від USB, разо
 | --- | --- |
 | `rig flash ecu [ELF]` | копія 4 КБ калібрування → `program … verify reset` → порівняння копій → `rtt start`; за замовчуванням Debug ELF |
 | `rig flash gateway\|comfort\|display` | файли з `flash_args` → `esptool write-flash` на Pi; спершу `idf.py build` |
-| `rig console <блок>` | інтерактивна консоль (miniterm, вихід Ctrl+]), без reset від DTR/RTS |
+| `rig console <блок>` | інтерактивна консоль, вихід Ctrl+] |
 | `rig log <блок> <с> [--reset]` | вивід консолі за N секунд — для скриптів і агентів |
 | `rig rtt` | RTT ECU; `capture_rtt.py` і `openocd_rpc.py` працюють через `rig tunnel` без змін |
 
@@ -90,9 +93,18 @@ Gateway і модуль комфорту живляться від USB, разо
 Дебаг: `arm-none-eabi-gdb <elf> -ex "target extended-remote :3333"` після
 `rig tunnel`. Локальний OpenOCD на Маку займає ті самі порти — його зупинити.
 
-Перевірено лише синтаксис скриптів; на Pi ще не запускалось. Плати з нативним
-USB-Serial/JTAG після reset перепідключаються: `rig log` перевідкриває порт,
-`rig console` треба запустити знову.
+Linux при відкритті порту піднімає DTR і RTS, і ESP32 перезавантажується.
+[`serial_port.py`](../../tools/rig/serial_port.py) закриває порт зі швидкістю
+B0, ядро зберігає її для наступного відкриття й лінії не чіпає. Тому reset дає
+лише перше відкриття після завантаження Pi або після esptool (зручно: видно
+лог старту), далі консоль підключається без reset. Якщо порт зник, консоль
+завершується — запустити знову.
+
+Перевірено 01.12.2026 на Pi 4B: дисплей (нативний USB) і модуль комфорту
+(CH343) — консолі без reset, `--reset`, `rig flash comfort` (268 КБ за 7,7 с
+разом з копіюванням, verify OK). Не перевірено: Gateway, ECU через ST-Link,
+`rig rtt`. OpenOCD на Pi новіший за 0.12 і попереджає, що `stlink-dap.cfg` і
+`dapdirect_swd` застарілі; конфіг поки не змінено.
 
 ## Сценарій перевірки
 

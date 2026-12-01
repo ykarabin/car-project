@@ -53,7 +53,7 @@ ESP-IDF і з хостовими тестами, clang-format і cppcheck MISRA 
 ```bash
 source ~/.espressif/tools/activate_idf_v6.0.1.sh
 idf.py build
-idf.py -p /dev/cu.usbmodem5CF91846241 flash monitor   # порт UART (міст USB-UART) DevKit
+idf.py -p PORT flash monitor   # порт UART (міст USB-UART) DevKit; через Pi — tools/rig/rig flash comfort
 cmake -S tests -B build/tests && cmake --build build/tests && ctest --test-dir build/tests
 ```
 

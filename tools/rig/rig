@@ -3,11 +3,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-HOST="${RIG_HOST:-car-pi.local}"
+HOST="${RIG_HOST:-pi4b}"
 REMOTE_DIR=/tmp/car-rig
 ESP_BAUD="${RIG_ESP_BAUD:-460800}"
 CAL_ADDR=0x0807F000
 CAL_SIZE=4096
+LOCAL_RULES="$ROOT/.local/rig/99-car-rig.rules"
 SSH_OPTS=(-o ControlMaster=auto -o "ControlPath=$HOME/.ssh/car-rig-%C" -o ControlPersist=10m)
 
 usage() {
@@ -27,7 +28,7 @@ Usage: rig COMMAND
   rtt                          ECU RTT stream (Ctrl+C to stop)
   tunnel                       forward OpenOCD ports 3333/6666/9090 to localhost
 
-Environment: RIG_HOST (default car-pi.local), RIG_ESP_BAUD (default 460800).
+Environment: RIG_HOST (default pi4b), RIG_ESP_BAUD (default 460800).
 EOF
 }
 
@@ -112,13 +113,21 @@ flash_esp() {
     ssh_pi "cd $REMOTE_DIR/$block && ~/.local/bin/esptool --chip esp32s3 -p /dev/car-$block -b $ESP_BAUD write-flash @flash_args"
 }
 
+push_serial_port() {
+    ssh_pi mkdir -p "$REMOTE_DIR"
+    scp -q "${SSH_OPTS[@]}" "$ROOT/tools/rig/serial_port.py" "$HOST:$REMOTE_DIR/"
+}
+
 command="${1:-}"
 shift || true
 case "$command" in
     setup)
+        [ -f "$LOCAL_RULES" ] ||
+            die "no $LOCAL_RULES: copy tools/rig/pi/99-car-rig.rules there and fill the serials from 'rig ports'"
         ssh_pi mkdir -p "$REMOTE_DIR/setup"
         scp -q "${SSH_OPTS[@]}" "$ROOT"/tools/rig/pi/* "$ROOT/firmware/vehicle-ecu/tools/rtt-console.cfg" \
             "$HOST:$REMOTE_DIR/setup/"
+        scp -q "${SSH_OPTS[@]}" "$LOCAL_RULES" "$HOST:$REMOTE_DIR/setup/99-car-rig.rules"
         ssh_pi -t "bash $REMOTE_DIR/setup/setup.sh"
         ;;
     ports)
@@ -127,7 +136,7 @@ for dev in /dev/ttyACM* /dev/ttyUSB*; do
     [ -e "$dev" ] || continue
     echo "$dev $(udevadm info -q property -n "$dev" | grep -E '^ID_(SERIAL_SHORT|MODEL)=' | tr '\n' ' ')"
 done
-ls -l /dev/car-* 2>/dev/null || echo "no /dev/car-* links: fill tools/rig/pi/99-car-rig.rules and run rig setup"
+ls -l /dev/car-* 2>/dev/null || echo "no /dev/car-* links: fill .local/rig/99-car-rig.rules and run rig setup"
 EOF
         ;;
     flash)
@@ -143,12 +152,14 @@ EOF
     console)
         [ $# -eq 1 ] || die "console gateway|comfort|display"
         esp_dir "$1" >/dev/null
-        ssh_pi -t "python3 -m serial.tools.miniterm --raw --eol CR --rts 0 --dtr 0 /dev/car-$1 115200"
+        push_serial_port
+        ssh_pi -t "python3 $REMOTE_DIR/serial_port.py console /dev/car-$1"
         ;;
     log)
         [ $# -ge 2 ] || die "log gateway|comfort|display SECONDS [--reset]"
         esp_dir "$1" >/dev/null
-        ssh_pi python3 - "/dev/car-$1" "$2" "${3:-}" <"$ROOT/tools/rig/serial_log.py"
+        push_serial_port
+        ssh_pi "python3 $REMOTE_DIR/serial_port.py log /dev/car-$1 $2 ${3:-}"
         ;;
     rtt)
         tunnel
