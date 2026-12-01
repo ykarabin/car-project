@@ -42,6 +42,7 @@ typedef struct {
     int wheel_cm;
     int brightness;   /* %, set by hand */
     bool auto_bright; /* follow the light sensor instead */
+    bool night_dim;   /* the comfort module dims the strips in the dark */
     int theme;        /* gauge theme, THEME_* in ui_priv.h */
     char pin[5];
 
@@ -72,7 +73,8 @@ bool state_no_limit(float limit); /* past the top speed: "макс" */
 /* the screen brightness for the ambient light, 30..100 % in 5 % steps: 30 % in the dark, full at
  * 10 000 lx and up; it moves only when the light changes enough to be worth it */
 int state_auto_brightness(float lux, int current);
-/* the light sensor for the comfort module (COMFORT_AMBIENT_*): 0 without it */
+/* the light sensor for the comfort module (COMFORT_AMBIENT_*): 0 without it or with night_dim off,
+ * so the strips stay as chosen */
 uint8_t state_ambient_level(void);
 
 /* settings: a level's limit (past the top speed it becomes LIMIT_NONE; turtle <= hare <= cheetah

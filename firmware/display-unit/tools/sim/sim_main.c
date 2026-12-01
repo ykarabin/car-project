@@ -138,8 +138,11 @@ int main(int argc, char **argv)
     /* the sections on the left */
     tap(140, 120 + 64 * 1); run_ms(300); snap("18a_speed");
     tap(140, 120 + 64 * 2); run_ms(300); snap("18b_calib");
-    tap(140, 120 + 64 * 3); run_ms(300); snap("18c_time");
-    tap(140, 120 + 64 * 4); run_ms(300); snap("18d_screen");
+    tap(140, 120 + 64 * 3); run_ms(300); snap("18b2_light");
+    tap(1024 - 30 - 684 + 684 - 190 + 50, 100 + 50); run_ms(300); snap("18b3_light_off");
+    tap(1024 - 30 - 684 + 684 - 190 + 50, 100 + 50); run_ms(300);
+    tap(140, 120 + 64 * 4); run_ms(300); snap("18c_time");
+    tap(140, 120 + 64 * 5); run_ms(300); snap("18d_screen");
     /* PIN change: the new PIN twice, a mismatch first */
     tap(899, 374); run_ms(300); snap("18g_pin_new");
     key('5'); key('6'); key('7'); key('8'); run_ms(100); snap("18h_pin_confirm");
@@ -246,7 +249,7 @@ int main(int argc, char **argv)
     sim_rtc_known = false; run_ms(100); snap("90_clock_unknown");
     settings_open(SEC_STATUS); run_ms(1200); snap("91_status_clock_unknown");
     sim_sensors_ok = false; run_ms(2200); snap("91a_status_no_sensors"); sim_sensors_ok = true; run_ms(1200);
-    tap(140, 120 + 64 * 3); run_ms(300); snap("91b_time_unknown");
+    tap(140, 120 + 64 * 4); run_ms(300); snap("91b_time_unknown");
     tap(562, 165); tap(742, 311); tap(490, 428); run_ms(100); snap("92_time_edited");
     tap(410, 514); run_ms(300); snap("93_time_saved");
     N.modal = MODAL_NONE; ui_apply_layers(); run_ms(300); snap("94_clock_set");

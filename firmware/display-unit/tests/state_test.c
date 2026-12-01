@@ -154,6 +154,11 @@ static void test_ambient_level(void)
     assert(state_ambient_level() >= 127U && state_ambient_level() <= 129U);
     S.lux = 50000.0f;
     assert(state_ambient_level() == 255U);
+    S.night_dim = false; /* the parents turned it off: the strips stay as chosen */
+    assert(state_ambient_level() == 0U);
+    assert(state_save_settings() == ESP_OK);
+    state_init();
+    assert(!S.night_dim);
 }
 
 static void test_auto_brightness_is_saved(void)
@@ -161,6 +166,7 @@ static void test_auto_brightness_is_saved(void)
     fake_nvs_reset();
     state_init();
     assert(!S.auto_bright && !S.outdoor_ok && !S.lux_ok); /* no demo values for the sensors */
+    assert(S.night_dim);
     S.auto_bright = true;
     assert(state_save_settings() == ESP_OK);
     state_init();

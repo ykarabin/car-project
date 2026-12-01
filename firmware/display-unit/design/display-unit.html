@@ -496,6 +496,7 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
             <button class="set-item" data-s="remote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13v8"/><circle cx="12" cy="11" r="2"/><path d="M8 7a5.5 5.5 0 0 0 0 8M16 7a5.5 5.5 0 0 1 0 8M5 4.5a9.5 9.5 0 0 0 0 13M19 4.5a9.5 9.5 0 0 1 0 13"/></svg>Керування</button>
             <button class="set-item" data-s="battery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M7 10v4M11 10v4"/></svg>Акумулятор</button>
             <button class="set-item" data-s="calib"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M3.6 10.5l6-.5M20.4 10.5l-6-.5M12 14.5v6"/></svg>Калібрування</button>
+            <button class="set-item" data-s="light"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Підсвітка</button>
             <button class="set-item" data-s="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Час</button>
             <button class="set-item" data-s="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6"/></svg>Екран</button>
           </nav>
@@ -565,6 +566,11 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
                 <div class="steer-vals"><span id="stLv"></span><span id="stCv"></span><span id="stRv"></span></div>
                 <div class="steer-step" id="stStep"></div></div>
               <div class="set-foot">Калібрування — лише на стоянці: колеса мають вільно повертатись.</div>
+            </div>
+
+            <div class="set-pane" data-p="light">
+              <div class="set-card"><div class="set-top"><div><div class="set-name">Тьмяніше вночі</div><div class="set-note" id="dimNote"></div></div><button class="chk" role="checkbox" id="nightDim"><span class="box"></span>Увімкнено</button></div></div>
+              <div class="set-foot">За датчиком світла дисплея: у темряві стрічки салону й ніг світять слабше, вдень — як вибрала дитина на сторінці «Світло».</div>
             </div>
 
             <div class="set-pane" data-p="time">
@@ -762,7 +768,7 @@ const CH = ['turtle','hare','cheetah'];
 const NAMES = ['Черепаха','Зайчик','Гепард'];
 const S = {screen:'splash', page:'drive', theme:'cluster', modal:null, pedal:4, gear:'D', level:2, limits:[3,5,Infinity],
   battery:78, lights:true, remote:false, charging:false, demo:false, canLost:false, alert:null,
-  tempL:38, tempR:41, wheel:18, brightness:100, topSpeed:10, autoBright:false, revLim:3, ecoAt:25, returnAt:15, chargeCap:90, humidity:64, pressure:1013, lux:3200,
+  tempL:38, tempR:41, wheel:18, brightness:100, topSpeed:10, autoBright:false, nightDim:true, revLim:3, ecoAt:25, returnAt:15, chargeCap:90, humidity:64, pressure:1013, lux:3200,
   rcElrs:true, rcPwm:false, rcWifi:false, clockOff:0, steer:{l:1228,c:2048,r:2868}, pin:'1234', odo:42, trip:1.4,
   maxSpeed:9.6, tripTime:1020, tripWh:53, tripAs:4182, odoWh:1640, peakA:14.2, battWh:240, outdoor:12, outSensor:true, turn:'off', fault:false, allIcons:false};
 const THEMES = [
@@ -885,7 +891,7 @@ function endHold(){ holding=false; clearTimeout(holdT); hz.classList.remove('hol
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>hz.addEventListener(ev,endHold));
 
 /* ---------- settings: sections on the left, the chosen one on the right; only «Закрити» leaves ---------- */
-const SET_SECS={status:'Статус', stats:'Статистика', speed:'Швидкість', remote:'Керування', battery:'Акумулятор', calib:'Калібрування', time:'Час', screen:'Екран'};
+const SET_SECS={status:'Статус', stats:'Статистика', speed:'Швидкість', remote:'Керування', battery:'Акумулятор', calib:'Калібрування', light:'Підсвітка', time:'Час', screen:'Екран'};
 let setSec='status';
 function openSettings(sec='status'){ S.modal='settings'; showSec(sec); applyLayers(); }
 function closeSettings(){ steerStop(); S.modal=null; applyLayers(); }
@@ -918,6 +924,7 @@ function syncSettings(){
   $('whVal').textContent=S.wheel+' см';
   $('topVal').textContent=fmt(S.topSpeed,S.topSpeed%1?1:0)+' км/год';
   const br=$('bright'); br.disabled=S.autoBright; br.value=S.autoBright?autoBright():S.brightness; rngFill(br);
+  dimSync();
   $('brVal').textContent=br.value+'%'; $('brAuto').setAttribute('aria-checked',S.autoBright); $('brAuto').querySelector('.box').textContent=S.autoBright?'✓':'';
   setRng('ecoAt', S.ecoAt, S.ecoAt+'%');
   document.querySelectorAll('#settings [data-rc]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.rc]));
@@ -941,6 +948,11 @@ $('topMinus').onclick=()=>setTop(S.topSpeed-0.5);
 $('topPlus').onclick=()=>setTop(S.topSpeed+0.5);
 $('bright').addEventListener('input',e=>{ S.brightness=+e.target.value; applyBright(); syncSettings(); });
 $('brAuto').onclick=()=>{ S.autoBright=!S.autoBright; applyBright(); syncSettings(); };
+/* the comfort module dims the strips at night: 35 % in the dark (10 lx), full from 1 000 lx */
+const ambientShare=()=>{ const lvl=1+254*Math.min(1,Math.log10(1+S.lux)/4); return lvl<=67?35:lvl>=191?100:Math.round(35+65*(lvl-67)/124); };
+function dimSync(){ $('nightDim').setAttribute('aria-checked',S.nightDim); $('nightDim').querySelector('.box').textContent=S.nightDim?'✓':'';
+  $('dimNote').textContent = S.nightDim ? `уночі до 35 % яскравості, зараз ${ambientShare()} %` : 'стрічки завжди такі, як вибрано'; }
+$('nightDim').onclick=()=>{ S.nightDim=!S.nightDim; dimSync(); };
 $('revLim').addEventListener('input',e=>{ S.revLim=+e.target.value; syncSettings(); });
 $('ecoAt').addEventListener('input',e=>{ S.ecoAt=+e.target.value; syncSettings(); });
 $('settings').addEventListener('click',e=>{ const b=e.target.closest('[data-rc]'); if(b){ S[b.dataset.rc]=!S[b.dataset.rc]; syncSettings(); settingsLive(); } });

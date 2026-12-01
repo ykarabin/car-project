@@ -18,8 +18,8 @@
 #define C_ZONE 0x4a3a14U       /* the "макс" end of a level slider */
 #define I_CHECK "\xEF\x80\x8C" /* FontAwesome check */
 
-static const char *const SEC_NAME[SEC_COUNT] = {"Статус", "Швидкість", "Калібрування", "Час",
-                                                "Екран"};
+static const char *const SEC_NAME[SEC_COUNT] = {"Статус",    "Швидкість", "Калібрування",
+                                                "Підсвітка", "Час",       "Екран"};
 
 static lv_obj_t *nav_item[SEC_COUNT];
 static lv_obj_t *nav_bar[SEC_COUNT];
@@ -126,6 +126,32 @@ static lv_obj_t *stepper(lv_obj_t *c, int h, int val_w, lv_event_cb_t cb, int do
     lv_obj_set_style_text_align(v, LV_TEXT_ALIGN_CENTER, 0U);
     (void)button(c, &font_s32, "+", x_plus, y, 60, 60, cb, ui_tag(up));
     return v;
+}
+
+/* "☐ name": a box that turns red with a tick, the whole of it one button */
+typedef struct {
+    lv_obj_t *box;
+    lv_obj_t *tick;
+} check_t;
+
+static void check_create(lv_obj_t *c, check_t *k, const char *name, int x, lv_event_cb_t cb)
+{
+    lv_obj_t *b = button(c, &font_r20, name, x, 26, 170, 48, cb, NULL);
+    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0U);
+    lv_obj_set_style_border_width(b, 0, 0U);
+    lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_LEFT_MID, 44, 0);
+    k->box = rbox(b, 6, 11, 26, 26, 7, C_DIAL);
+    lv_obj_set_style_border_width(k->box, 2, 0U);
+    lv_obj_set_style_border_color(k->box, lv_color_hex(C_LINE2), 0U);
+    k->tick = text(k->box, &font_i24, C_TEXT, I_CHECK);
+    lv_obj_center(k->tick);
+}
+
+static void check_set(const check_t *k, bool on)
+{
+    ui_set_bg(k->box, on ? C_RED : C_DIAL);
+    ui_set_color_cache(k->box, on ? C_RED : C_LINE2, 0U, false);
+    ui_show(k->tick, on);
 }
 
 /* km/h for a limit: макс past the top speed */
@@ -463,6 +489,42 @@ static void calib_create(lv_obj_t *p)
     lv_obj_set_width(foot, MW);
 }
 
+/* ---------------- Підсвітка: the comfort module's strips ---------------- */
+static check_t dim_check;
+static lv_obj_t *dim_note;
+
+static void light_sync(void)
+{
+    char b[96];
+    if (!S.night_dim) {
+        (void)snprintf(b, sizeof b, "стрічки завжди такі, як вибрано");
+    } else if (!S.lux_ok) {
+        (void)snprintf(b, sizeof b, "датчик світла не відповідає: стрічки як вибрано");
+    } else {
+        const uint32_t pct = comfort_light_ambient(state_ambient_level()) / 10U;
+        (void)snprintf(b, sizeof b, "уночі до 35 %% яскравості, зараз %u %%", (unsigned int)pct);
+    }
+    ui_text_set(dim_note, b);
+    check_set(&dim_check, S.night_dim);
+}
+
+static void dim_cb(lv_event_t *e)
+{
+    (void)e;
+    S.night_dim = !S.night_dim;
+    light_sync();
+}
+
+static void light_create_pane(lv_obj_t *p)
+{
+    lv_obj_t *c = card(p, 0, 100, "Тьмяніше вночі", "", &dim_note);
+    check_create(c, &dim_check, "Увімкнено", MW - 190, dim_cb);
+    lv_obj_t *foot = text_at(p, &font_r16, C_MUTED, 0, 116,
+                             "За датчиком світла дисплея: у темряві стрічки салону й ніг світять "
+                             "слабше, вдень — як вибрала дитина на сторінці Світло.");
+    lv_obj_set_width(foot, MW);
+}
+
 /* ---------------- Час ---------------- */
 static lv_obj_t *tm_val[TIME_FIELDS];
 static lv_obj_t *tm_note;
@@ -571,8 +633,7 @@ static lv_obj_t *theme_note;
 static lv_obj_t *bright_note;
 static lv_obj_t *bright_slider;
 static lv_obj_t *bright_val;
-static lv_obj_t *auto_box;
-static lv_obj_t *auto_tick;
+static check_t auto_check;
 
 static const char *bright_how(void)
 {
@@ -597,9 +658,7 @@ static void screen_sync(void)
     ui_enable(bright_slider, !automatic);
     (void)snprintf(b, sizeof b, "%d%%", shown);
     ui_text_set(bright_val, b);
-    ui_set_bg(auto_box, S.auto_bright ? C_RED : C_DIAL);
-    ui_set_color_cache(auto_box, S.auto_bright ? C_RED : C_LINE2, 0U, false);
-    ui_show(auto_tick, S.auto_bright);
+    check_set(&auto_check, S.auto_bright);
 }
 
 static void auto_cb(lv_event_t *e)
@@ -608,20 +667,6 @@ static void auto_cb(lv_event_t *e)
     S.auto_bright = !S.auto_bright;
     ui_apply_brightness();
     screen_sync();
-}
-
-/* "☐ Авто": a box that turns red with a tick */
-static void auto_bright_create(lv_obj_t *c)
-{
-    lv_obj_t *b = button(c, &font_r20, "Авто", 240, 26, 112, 48, auto_cb, NULL);
-    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0U);
-    lv_obj_set_style_border_width(b, 0, 0U);
-    lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_LEFT_MID, 44, 0);
-    auto_box = rbox(b, 6, 11, 26, 26, 7, C_DIAL);
-    lv_obj_set_style_border_width(auto_box, 2, 0U);
-    lv_obj_set_style_border_color(auto_box, lv_color_hex(C_LINE2), 0U);
-    auto_tick = text(auto_box, &font_i24, C_TEXT, I_CHECK);
-    lv_obj_center(auto_tick);
 }
 
 static void bright_cb(lv_event_t *e)
@@ -654,7 +699,7 @@ static void screen_create(lv_obj_t *p)
     lv_obj_t *c = card(p, 0, 100, "Тема приладів", "", &theme_note);
     (void)button(c, &font_r20, "Змінити", MW - 170, 22, 150, 56, theme_open_cb, NULL);
     c = card(p, 112, 100, "Яскравість", "", &bright_note);
-    auto_bright_create(c);
+    check_create(c, &auto_check, "Авто", 240, auto_cb);
     bright_slider = slider(c, 370, 44, MW - 500, 6, 20, bright_cb, NULL);
     (void)lv_obj_add_event_cb(bright_slider, bright_cb, LV_EVENT_RELEASED, NULL);
     (void)lv_obj_add_event_cb(bright_slider, bright_cb, LV_EVENT_PRESS_LOST, NULL);
@@ -698,8 +743,9 @@ static void close_cb(lv_event_t *e)
 static void nav_create(lv_obj_t *l)
 {
     static const char *const ICON[SEC_COUNT] = {
-        "\xEF\x88\x9E", "\xEF\x8F\xBD", "\xEF\x87\x9E", "\xEF\x80\x97", "\xEF\x84\x88",
-    }; /* heartbeat, tachometer, sliders, clock, desktop */
+        "\xEF\x88\x9E", "\xEF\x8F\xBD", "\xEF\x87\x9E",
+        "\xEF\x83\xAB", "\xEF\x80\x97", "\xEF\x84\x88",
+    }; /* heartbeat, tachometer, sliders, lightbulb, clock, desktop */
     lv_obj_t *nav = rbox(l, 0, 0, NAV_W, 600, 0, C_DIAL);
     lv_obj_set_style_border_side(nav, LV_BORDER_SIDE_RIGHT, 0U);
     lv_obj_set_style_border_width(nav, 1, 0U);
@@ -742,6 +788,7 @@ void settings_create(lv_obj_t *parent)
     status_create(pane[SEC_STATUS]);
     speed_create(pane[SEC_SPEED]);
     calib_create(pane[SEC_CALIB]);
+    light_create_pane(pane[SEC_LIGHT]);
     time_create(pane[SEC_TIME]);
     screen_create(pane[SEC_SCREEN]);
 }
@@ -750,6 +797,7 @@ void settings_open(set_sec_t sec)
 {
     speed_sync();
     calib_sync();
+    light_sync();
     screen_sync();
     N.modal = MODAL_SETTINGS;
     show_sec(sec);
@@ -770,6 +818,10 @@ void settings_tick(void)
     ui_show(nav_dot, status_refresh());
     if (cur == SEC_SCREEN) {
         screen_sync();
+    } else if (cur == SEC_LIGHT) {
+        light_sync();
+    } else {
+        /* the other sections do not follow the sensors */
     }
 }
 

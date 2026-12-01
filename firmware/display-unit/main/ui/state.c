@@ -88,6 +88,9 @@ static void load_settings(void)
     if (nvs_get_u8(h, "autobr", &v) == ESP_OK) {
         S.auto_bright = v != 0U;
     }
+    if (nvs_get_u8(h, "ndim", &v) == ESP_OK) {
+        S.night_dim = v != 0U;
+    }
     if ((nvs_get_u8(h, "theme", &v) == ESP_OK) && (v < THEMES)) {
         S.theme = (int)v;
     }
@@ -116,6 +119,7 @@ void state_init(void)
     S.top_speed = 10.0f;
     S.wheel_cm = 18;
     S.brightness = 100;
+    S.night_dim = true;
     (void)strcpy(S.pin, "1234");
     S.odo = 42.0f;
     S.trip = 1.4f;        /* demo value; the real one resets daily */
@@ -147,6 +151,9 @@ esp_err_t state_save_settings(void)
     }
     if (err == ESP_OK) {
         err = nvs_set_u8(h, "autobr", S.auto_bright ? 1U : 0U);
+    }
+    if (err == ESP_OK) {
+        err = nvs_set_u8(h, "ndim", S.night_dim ? 1U : 0U);
     }
     if (err == ESP_OK) {
         err = nvs_set_u8(h, "theme", (uint8_t)S.theme);
@@ -186,7 +193,7 @@ int state_auto_brightness(float lux, int current)
 uint8_t state_ambient_level(void)
 {
     uint8_t level = 0U;
-    if (S.lux_ok) {
+    if (S.lux_ok && S.night_dim) {
         const float share = fminf(1.0f, log10f(1.0f + fmaxf(0.0f, S.lux)) / 4.0f);
         const long v = 1L + lroundf(254.0f * share);
         level = (uint8_t)v;
