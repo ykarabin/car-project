@@ -53,7 +53,8 @@
 ## Збірка й тести
 
 Збірка прошивок — [usage.md](../usage.md). Хостові тести (каталоги
-`tests/`, `firmware/remote-gateway/tests/` і `firmware/comfort-module/tests/`) запускаються так:
+`tests/`, `firmware/remote-gateway/tests/`, `firmware/comfort-module/tests/` і
+`firmware/display-unit/tests/`) запускаються так:
 
 ```sh
 cmake -S tests -B build/host-tests -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release
@@ -64,7 +65,9 @@ ctest --test-dir build/host-tests --output-on-failure
 Збірка `tests/` містить і тести Gateway та протоколу модуля комфорту: 41 тест
 (35 ECU, 5 Gateway, 1 `comfort_link`). `firmware/remote-gateway/tests` і
 `firmware/comfort-module/tests` (4 тести: RDS, список станцій, відповіді веденого
-I²C, консоль) — окремі проєкти CMake, так само їх запускає CI. Тести моделюють
+I²C, консоль) і `firmware/display-unit/tests` (5 тестів: модель стану й NVS, кроки
+часу, десяткова кома, регістри PCF85063, крива підсвітки) — окремі проєкти CMake,
+так само їх запускає CI. Тести моделюють
 HAL, таймери та FreeRTOS; вони не замінюють перевірку на стенді.
 
 Додаткові режими (`tools/cmake/HostTestOptions.cmake`):
@@ -91,7 +94,10 @@ gcovr build/coverage --html-details build/coverage/index.html
 -Wundef -Wstrict-prototypes -Wmissing-prototypes -Werror`
 (`firmware/vehicle-ecu/CMakeLists.txt`). Заголовки HAL, CMSIS, FreeRTOS і RTT
 підключені як системні, тож їхні попередження не заважають. Компоненти
-Gateway і хостові тести мають подібні прапорці у своїх CMakeLists.
+Gateway, модуля комфорту й дисплейного блока і хостові тести мають подібні прапорці
+у своїх CMakeLists. У дисплейному блоці заголовки LVGL і `esp_lvgl_adapter` позначені
+як системні (`firmware/display-unit/CMakeLists.txt`), а згенеровані шрифти й картинки
+збираються без суворих прапорців.
 
 ## Форматування й статичний аналіз
 
@@ -105,9 +111,10 @@ tools/lint/check.py format              # перевірити, як у CI
 tools/lint/check.py cppcheck            # cppcheck + MISRA, порівняння з базою
 ```
 
-Для Gateway і модуля комфорту cppcheck бере їхні `build/compile_commands.json`
-(після `idf.py build`); без них ці частини локально пропускаються, у CI —
-помилка (`--require-idf`). Правила,
+Для Gateway, модуля комфорту й дисплейного блока cppcheck бере їхні
+`build/compile_commands.json` (після `idf.py build`); без них ці частини локально
+пропускаються, у CI — помилка (`--require-idf`). `-isystem` у копії бази
+перетворюється на `-I`, щоб cppcheck бачив оголошення LVGL. Правила,
 відхилення й база MISRA — [misra.md](misra.md).
 
 ## CI
@@ -121,7 +128,7 @@ tools/lint/check.py cppcheck            # cppcheck + MISRA, порівняння
   `tools/ci/check_ecu_image.py`: нічого не записується в резерв калібрування,
   образ уміщується в 508 КБ;
 - Gateway в образі `espressif/idf:v6.0.1` і звіт `idf.py size`;
-- дисплейний блок у тому ж образі;
+- дисплейний блок у тому ж образі, його хостові тести — разом з іншими;
 - Lint: `tools/lint/check.py format` і `cppcheck` (cppcheck 2.22 збирається
   з джерел і кешується, clang-format 23.1.5 — з PyPI).
 

@@ -43,6 +43,8 @@ typedef struct {
 } comfort_light_in_t;
 
 bool comfort_light_valid(const comfort_light_t *light);
+/* the same choices, field by field (memcmp would compare the padding too) */
+bool comfort_light_equal(const comfort_light_t *a, const comfort_light_t *b);
 void comfort_light_cabin(const comfort_light_t *light, uint32_t u, const comfort_light_in_t *in,
                          uint8_t rgb[3]);
 void comfort_light_feet(const comfort_light_t *light, const comfort_light_in_t *in, uint8_t rgb[3]);

@@ -115,7 +115,7 @@ int main(int argc, char **argv)
     ui_scene(SCENE_REVERSE);  run_ms(2500); snap("06_reverse");
     S.level = 3; run_ms(400); snap("06b_reverse_level3_cheetah");
     S.level = 2; S.gear = GEAR_D; run_ms(400); snap("06c_forward_again");
-    ui_scene(SCENE_DRIVE); S.remote = true; S.pedal = 3; run_ms(1500); snap("07_remote");
+    ui_scene(SCENE_DRIVE); S.remote = true; S.pedal_kmh = 3; run_ms(1500); snap("07_remote");
     ui_scene(SCENE_LEVEL);  run_ms(450);  snap("08_level_change");
     run_ms(900);  snap("08b_level_card_settled");
     run_ms(1700); snap("08c_level_card_closed");
@@ -182,7 +182,7 @@ int main(int argc, char **argv)
     for (int t = 0; t < THEME_COUNT; t++) {
         char n[64];
         ui_set_theme(t, false);
-        ui_scene(SCENE_DRIVE); S.level = 3; S.pedal = 12; S.battery = 78; run_ms(3500);
+        ui_scene(SCENE_DRIVE); S.level = 3; S.pedal_kmh = 12; S.battery = 78; run_ms(3500);
         snprintf(n, sizeof n, "60_%s_12kmh", tn[t]); snap(n);
     }
     S.limits[2] = 8; S.level = 2;

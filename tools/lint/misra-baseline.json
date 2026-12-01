@@ -5,6 +5,15 @@
     "firmware/comfort-module/components/radio/radio.c": 8,
     "firmware/comfort-module/components/si4703/si4703.c": 3,
     "firmware/comfort-module/main/main.c": 2,
+    "firmware/display-unit/components/board/board.c": 2,
+    "firmware/display-unit/components/comfort_master/comfort_master.c": 3,
+    "firmware/display-unit/components/rtc/rtc.c": 5,
+    "firmware/display-unit/main/main.c": 4,
+    "firmware/display-unit/main/ui/ui.c": 1,
+    "firmware/display-unit/main/ui/ui_auto.c": 1,
+    "firmware/display-unit/main/ui/ui_common.c": 3,
+    "firmware/display-unit/main/ui/ui_kids.c": 1,
+    "firmware/display-unit/main/ui/ui_radio.c": 1,
     "firmware/remote-gateway/components/elrs/elrs.c": 1,
     "firmware/remote-gateway/components/pwm_rc/pwm_rc.c": 1,
     "firmware/remote-gateway/main/main.c": 5
@@ -15,6 +24,10 @@
     "firmware/comfort-module/components/radio/radio.c": 8,
     "firmware/comfort-module/components/si4703/si4703.c": 3,
     "firmware/comfort-module/main/main.c": 2,
+    "firmware/display-unit/components/board/board.c": 2,
+    "firmware/display-unit/components/comfort_master/comfort_master.c": 3,
+    "firmware/display-unit/components/rtc/rtc.c": 5,
+    "firmware/display-unit/main/main.c": 4,
     "firmware/remote-gateway/components/elrs/elrs.c": 2,
     "firmware/remote-gateway/components/pwm_rc/pwm_rc.c": 1,
     "firmware/remote-gateway/components/remote_uart/remote_uart.c": 1,
@@ -23,7 +36,22 @@
   "misra-c2012-10.8": {
     "firmware/remote-gateway/main/main.c": 1
   },
+  "misra-c2012-12.1": {
+    "firmware/display-unit/main/ui/ui.c": 1,
+    "firmware/display-unit/main/ui/ui_common.c": 3
+  },
+  "misra-c2012-12.2": {
+    "firmware/display-unit/main/main.c": 1,
+    "firmware/display-unit/main/ui/ui.c": 1,
+    "firmware/display-unit/main/ui/ui_auto.c": 1,
+    "firmware/display-unit/main/ui/ui_common.c": 3,
+    "firmware/display-unit/main/ui/ui_kids.c": 1,
+    "firmware/display-unit/main/ui/ui_radio.c": 1
+  },
   "misra-c2012-7.2": {
+    "firmware/display-unit/main/main.c": 1,
+    "firmware/display-unit/main/ui/ui_common.c": 1,
+    "firmware/display-unit/main/ui/ui_kids.c": 1,
     "firmware/remote-gateway/components/pwm_rc/pwm_rc.c": 1
   }
 }

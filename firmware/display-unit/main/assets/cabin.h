@@ -2,8 +2,8 @@
 #pragma once
 #include "lvgl.h"
 
-#define CABIN_W 420
-#define CABIN_H 286
+#define CABIN_W 420U
+#define CABIN_H 286U
 
 LV_IMAGE_DECLARE(img_cabin);   /* RGB565 on the card colour */
 extern const uint8_t cabin_strips_a8[CABIN_W * CABIN_H];   /* strip glow */

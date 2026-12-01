@@ -1,4 +1,4 @@
-/* simulator stand-in for main/comfort_master.c */
+/* simulator stand-in for components/comfort_master */
 #include <string.h>
 
 #include "comfort_master.h"
@@ -28,7 +28,10 @@ static void seed(void)
                                .cabin_bright = 7, .feet_bright = 7};
 }
 
-void comfort_master_start(void) {}
+esp_err_t comfort_master_start(void)
+{
+    return ESP_OK;
+}
 uint32_t comfort_master_change(void)
 {
     if (!V.online) seed();

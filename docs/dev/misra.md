@@ -1,10 +1,10 @@
 # Статичний аналіз і MISRA C
 
 Власний код (ECU, `shared/remote_protocol`, `shared/comfort_link`, Gateway, модуль
-комфорту) перевіряється
+комфорту, дисплейний блок) перевіряється
 `cppcheck` з аддоном MISRA C:2012, форматування — `clang-format`. Список
 файлів — `tools/lint/sources.py`; CubeMX, HAL, CMSIS, FreeRTOS, SEGGER RTT,
-ESP-IDF і дисплейний блок не перевіряються. Сертифікована відповідність MISRA
+ESP-IDF, LVGL і згенеровані шрифти й картинки дисплейного блока не перевіряються. Сертифікована відповідність MISRA
 не заявляється: аддон перевіряє лише частину правил, текстів правил у
 репозиторії немає (ліцензія MISRA), тож звіт містить лише номери.
 
@@ -12,7 +12,7 @@ ESP-IDF і дисплейний блок не перевіряються. Сер
 
 ```sh
 tools/lint/check.py format            # --fix переписує файли
-tools/lint/check.py cppcheck          # потрібен build/compile_commands.json Gateway і модуля комфорту
+tools/lint/check.py cppcheck          # потрібен build/compile_commands.json Gateway, модуля комфорту й дисплея
 ```
 
 - **Загальні перевірки** cppcheck (`warning`, `style`, `performance`,
@@ -62,11 +62,25 @@ ECU і `shared/remote_protocol` — без знахідок. Усі 18, що л�
 `GPIO_IS_VALID_OUTPUT_GPIO`. `ESP_ERROR_CHECK` і `ESP_RETURN_ON_ERROR` у модулі не
 використовуються: їхній `unlikely()` дає 17.3, тож помилки перевіряються явно.
 
+01.12.2026 підсвітка модуля комфорту (`components/lights`) додала 12 знахідок тієї ж
+категорії (52 → 64).
+
+Того ж дня додано дисплейний блок (64 → 114). Знахідки його коду виправлено з 1047 до
+нуля, крім рядків з макросами бібліотек: 50 нових записів бази — 10.1, 10.4, 12.1 і 12.2 в
+`ESP_LOGx`, `LV_PCT`, `LV_COORD_MAX` і 7.2 у `LV_ANIM_REPEAT_INFINITE`,
+`portMUX_INITIALIZER_UNLOCKED`. `ESP_ERROR_CHECK` і `ESP_RETURN_ON_ERROR` у дисплеї теж не
+використовуються. Хибне спрацювання 7.3 (імена з шістнадцяткових літер на `l`, як `pedal`
+чи `cell`, аддон приймає за літерали з суфіксом) обійдено перейменуванням, а не
+винятком.
+
 Поодинокі обґрунтовані винятки в коді позначені
 `/* cppcheck-suppress … */` з поясненням поруч: `void *context` у callback
 захоплення PWM (`pwm_rc.c`, сигнатура задана ESP-IDF); 2.3 і 2.4 для `comfort_msg_t` і
 `comfort_cmd_t` у `comfort_link.h` — типи використовують аналізи модуля й дисплея, а не
-аналіз самого `comfort_link.c`.
+аналіз самого `comfort_link.c`. У дисплейному блоці: 11.6 у `ui_tag()` / `ui_tag_of()` — ціле число в
+`void *` даних події LVGL, лише там; 11.5 для `lv_malloc` і `lv_event_get_param`; 21.10 і
+17.3 у `rtc.c` — `<time.h>` для системного часу ESP-IDF (`mktime`, `localtime_r`,
+`settimeofday`), лише в цьому файлі, публічний тип часу — власний `rtc_time_t`.
 
 Перевірка виправлень: 39 хостових тестів (34 ECU, 5 Gateway); машинний код ECU (Release) порівняно
 по функціях з попередньою версією — змінилась лише `remote_parser_push`

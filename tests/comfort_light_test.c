@@ -151,8 +151,21 @@ static void test_zone_brightness(void)
     assert(feet[0] == 255U);
 }
 
+static void test_equal(void)
+{
+    const comfort_light_t a = light(COMFORT_FX_WAVE);
+    comfort_light_t b = a;
+    assert(comfort_light_equal(&a, &b));
+    b.feet_bright = 9U;
+    assert(!comfort_light_equal(&a, &b));
+    b = a;
+    b.feet_sync = false;
+    assert(!comfort_light_equal(&a, &b));
+}
+
 int main(void)
 {
+    test_equal();
     test_solid_and_brightness();
     test_zone_switches();
     test_zone_brightness();

@@ -2,7 +2,8 @@
 """Static checks of the project's own C code: clang-format and cppcheck with the MISRA addon.
 
     tools/lint/check.py format              check formatting (add --fix to rewrite the files)
-    tools/lint/check.py cppcheck            cppcheck + MISRA for ECU, shared protocols, Gateway, comfort module
+    tools/lint/check.py cppcheck            cppcheck + MISRA for ECU, shared protocols, Gateway, comfort
+                                            module, display unit
     tools/lint/check.py cppcheck --update-baseline
 
 cppcheck rules:
@@ -13,7 +14,7 @@ cppcheck rules:
   Rules deviated for the whole project and known false positives (docs/dev/misra.md)
   are not counted.
 
-The ESP-IDF projects (Gateway, comfort module) need their build/compile_commands.json, which any
+The ESP-IDF projects (Gateway, comfort module, display unit) need their build/compile_commands.json, which any
 `idf.py build` or `idf.py reconfigure` writes. Without it that part is skipped locally and fails
 in CI (--require-idf).
 """
@@ -38,6 +39,7 @@ BASELINE = os.path.join(HERE, "misra-baseline.json")
 IDF_PROJECTS = {
     "gateway": "firmware/remote-gateway",
     "comfort": "firmware/comfort-module",
+    "display": "firmware/display-unit",
 }
 
 # Project-wide deviations, justified in docs/dev/misra.md.
@@ -123,6 +125,25 @@ def idf_suppressions():
     return [f"--suppress=*:{os.path.realpath(p)}/*" for p in sorted(paths) if p]
 
 
+def visible_system_headers(database, work):
+    """A copy of compile_commands.json with -isystem turned into -I.
+
+    The display unit marks LVGL's headers as system ones so that its strict warnings skip vendor
+    code; cppcheck does not read -isystem paths and would not see LVGL's declarations at all.
+    The vendor findings stay suppressed (VENDOR_SUPPRESSIONS)."""
+    with open(database) as f:
+        entries = json.load(f)
+    for entry in entries:
+        if "command" in entry:
+            entry["command"] = entry["command"].replace("-isystem ", "-I")
+        if "arguments" in entry:
+            entry["arguments"] = ["-I" if a == "-isystem" else a for a in entry["arguments"]]
+    copy = os.path.join(work, "compile_commands.json")
+    with open(copy, "w") as f:
+        json.dump(entries, f)
+    return copy
+
+
 def run_cppcheck(extra, files, build_dir):
     command = [
         "cppcheck",
@@ -172,6 +193,7 @@ def check_cppcheck(update, require_idf):
             os.makedirs(os.path.join(work, group))
             own = [f for f in sources.sources([group]) if f.endswith(".c")]
             filters = ["--file-filter=*/" + f for f in own]
+            database = visible_system_headers(database, os.path.join(work, group))
             findings += run_cppcheck(["--project=" + database, *filters], [], os.path.join(work, group))
 
     general = [f for f in findings if not f[3].startswith("misra-")]

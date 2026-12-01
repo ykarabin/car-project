@@ -38,6 +38,13 @@ bool comfort_light_valid(const comfort_light_t *light)
            (light->feet_bright <= COMFORT_LIGHT_BRIGHT_MAX);
 }
 
+bool comfort_light_equal(const comfort_light_t *a, const comfort_light_t *b)
+{
+    return (a->cabin_on == b->cabin_on) && (a->feet_on == b->feet_on) && (a->fx == b->fx) &&
+           (a->cabin == b->cabin) && (a->feet == b->feet) && (a->feet_sync == b->feet_sync) &&
+           (a->cabin_bright == b->cabin_bright) && (a->feet_bright == b->feet_bright);
+}
+
 /* a brightness setting in per mille; a still picture never goes very dark */
 static uint32_t scale_of(uint8_t brightness, const comfort_light_in_t *in)
 {

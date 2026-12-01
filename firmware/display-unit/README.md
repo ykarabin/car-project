@@ -162,28 +162,38 @@ idf.py -p /dev/cu.usbmodem2101 flash monitor
 
 | Шлях | Що там |
 |---|---|
-| `main/board.c` | RGB-панель (таймінги 5B), I²C, CH422G (скидання, підсвітка), GT911 |
-| `main/main.c` | NVS, `esp_lvgl_adapter` (два буфери кадру, direct mode), старт UI |
-| `main/comfort_master.c` | опитування модуля комфорту (радіо, світло) по I²C клемника |
-| `main/rtc.c` | RTC PCF85063: системний час при старті, запис часу з налаштувань, прапорець втрати живлення; переривання RTC вимкнені (GPIO6 — підсвітка) |
-| `main/backlight.c` | ШІМ яскравості підсвітки (LEDC, 20 кГц) на майданчик P16 «PWM» |
-| `main/ui/state.c` | модель даних і імітація (місце для CAN) |
+| `components/board/` | RGB-панель (таймінги 5B), I²C, CH422G (скидання, підсвітка), GT911 |
+| `components/rtc/` | RTC PCF85063: системний час при старті, запис часу з налаштувань, прапорець втрати живлення; переривання RTC вимкнені (GPIO6 — підсвітка). Розбір і запис регістрів — `pcf85063.c`, без ESP-IDF |
+| `components/backlight/` | ШІМ яскравості підсвітки (LEDC, 20 кГц) на майданчик P16 «PWM»; Kconfig — свій. Крива «відсотки → заповнення» — `backlight_curve.c`, без ESP-IDF |
+| `components/comfort_master/` | опитування модуля комфорту (радіо, світло) по I²C клемника |
+| `main/main.c` | NVS, `esp_lvgl_adapter` (два буфери кадру, direct mode), старт: без плати чи LVGL дисплей зупиняється, без RTC, ШІМ чи модуля комфорту — працює далі й пише попередження |
+| `main/ui/state.c` | модель даних і імітація (місце для CAN), налаштування в NVS і їхні правила (ліміти, «макс», задній хід) |
+| `main/ui/time_edit.c`, `fmt.c` | кроки часу й дати в налаштуваннях; числа з десятковою комою — без LVGL |
 | `main/ui/ui.c` | шари, навігація, жести, довгий дотик, цикл кадрів 30 Гц, сцени |
 | `main/ui/ui_drive.c`, `ui_radio.c`, `ui_light.c`, `ui_charge.c`, `ui_splash.c`, `ui_overlays.c`, `ui_pin.c`, `ui_settings.c` | екрани |
 | `main/assets/` | згенеровані шрифти й картинки (не редагувати руками) |
 | `tools/make_fonts.sh` | Montserrat + українська кирилиця через `lv_font_conv` |
 | `tools/make_assets.py` | персонажі/іконки з SVG дизайну (headless Chrome) і фото → RGB565A8 |
 | `tools/make_cabin.py` | салон сторінки «Світло» з шарів `design/assets/cabin-*.webp`: RGB565 і маски стрічок (з `u`) і ніг без керма й спинок сидінь (ffmpeg) |
-| `tools/sim/` | симулятор на Mac: той самий UI, скриншоти всіх сцен у `tools/sim/out` |
+| `tools/sim/` | симулятор на Mac: той самий UI, скриншоти всіх сцен у `tools/sim/out`; заглушки замість RTC, підсвітки, модуля комфорту й NVS |
+| `tests/` | хостові тести: модель стану й NVS, кроки часу, десяткова кома, регістри PCF85063, крива підсвітки |
 
 Координати в коді екранів — це координати дизайну 800×480; `PX()/PY()/PS()`
-масштабують їх ×1,25 під 1024×600.
+масштабують їх ×1,25 під 1024×600 (лише цілі числа). Налаштування — у пікселях панелі.
+
+Стандарт коду той самий, що в Gateway і модулі комфорту
+([docs/dev](../../docs/dev/README.md)): компоненти з `include/`, власні файли
+збираються з `-Wconversion -Wsign-conversion -Wshadow -Wformat=2` (заголовки LVGL і
+адаптера — системні, `CMakeLists.txt` проєкту), clang-format і cppcheck з MISRA у
+`tools/lint`, хостові тести в CI. Число з `void *` даних події LVGL беруть лише
+`ui_tag()` / `ui_tag_of()`.
 
 ```bash
 tools/make_fonts.sh                                   # шрифти
 python3 tools/make_assets.py                          # картинки (Pillow + Google Chrome)
 python3 tools/make_cabin.py                           # салон для сторінки «Світло» (ffmpeg)
 tools/sim/build.sh                                    # скриншоти без плати
+cmake -S tests -B build/tests && cmake --build build/tests && ctest --test-dir build/tests
 ```
 
 ## Обмеження демо

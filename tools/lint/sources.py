@@ -2,10 +2,10 @@
 """Lists the project's own C sources: the code that clang-format and cppcheck check.
 
 Generated or vendor code is left out: CubeMX files (main.c, HAL MSP/IT, system, syscalls,
-app_freertos.c), HAL, CMSIS, FreeRTOS, SEGGER RTT, ESP-IDF, LVGL and the display unit
-prototype (its generated fonts and images).
+app_freertos.c), HAL, CMSIS, FreeRTOS, SEGGER RTT, ESP-IDF, LVGL and the display unit's
+generated fonts and pictures (main/assets).
 
-usage: tools/lint/sources.py [--group ecu|gateway|comfort|shared|tests]   (paths relative to repo root)
+usage: tools/lint/sources.py [--group ecu|gateway|comfort|display|shared|tests]   (paths relative to repo root)
 """
 import argparse
 import glob
@@ -25,6 +25,12 @@ GROUPS = {
         "firmware/comfort-module/components/*/*.[ch]",
         "firmware/comfort-module/components/*/include/*.h",
     ],
+    "display": [
+        "firmware/display-unit/main/*.[ch]",
+        "firmware/display-unit/main/ui/*.[ch]",
+        "firmware/display-unit/components/*/*.[ch]",
+        "firmware/display-unit/components/*/include/*.h",
+    ],
     "shared": ["shared/remote_protocol/*.[ch]", "shared/comfort_link/*.[ch]"],
     "tests": [
         "tests/*.[ch]",
@@ -32,6 +38,8 @@ GROUPS = {
         "firmware/remote-gateway/tests/*.[ch]",
         "firmware/comfort-module/tests/*.[ch]",
         "firmware/comfort-module/tests/fakes/*.[ch]",
+        "firmware/display-unit/tests/*.[ch]",
+        "firmware/display-unit/tests/fakes/*.[ch]",
     ],
 }
 

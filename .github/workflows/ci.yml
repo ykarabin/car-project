@@ -36,6 +36,12 @@ jobs:
           cmake --build build/comfort-tests --parallel
           ctest --test-dir build/comfort-tests --output-on-failure
 
+      - name: Display unit tests (standalone CMake project)
+        run: |
+          cmake -S firmware/display-unit/tests -B build/display-tests -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/display-tests --parallel
+          ctest --test-dir build/display-tests --output-on-failure
+
       - name: Tests with ASan + UBSan
         run: |
           # Older ASan runtimes fail with the kernel's high-entropy ASLR.
@@ -66,7 +72,7 @@ jobs:
   lint:
     name: Lint (clang-format, cppcheck MISRA)
     runs-on: ubuntu-24.04
-    # ESP-IDF is needed for the Gateway and comfort module compile_commands.json.
+    # ESP-IDF is needed for the Gateway, comfort module and display unit compile_commands.json.
     container: espressif/idf:v6.0.1
     env:
       CPPCHECK_VERSION: 2.22.0
@@ -112,6 +118,13 @@ jobs:
 
       - name: Comfort module compile_commands.json
         working-directory: firmware/comfort-module
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py set-target esp32s3
+
+      - name: Display unit compile_commands.json
+        working-directory: firmware/display-unit
         shell: bash
         run: |
           . "$IDF_PATH/export.sh"
