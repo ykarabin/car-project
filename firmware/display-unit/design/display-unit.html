@@ -472,8 +472,8 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
         <!-- PIN -->
         <div class="layer" id="pin">
           <div>
-            <div class="pin-title">Батьківський режим</div>
-            <div class="pin-sub">Введіть PIN, щоб змінити налаштування</div>
+            <div class="pin-title" id="pinTitle">Батьківський режим</div>
+            <div class="pin-sub" id="pinSub">Введіть PIN, щоб змінити налаштування</div>
             <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
             <div class="pin-msg" id="pinMsg"></div>
             <button class="scr-btn pin-cancel" id="pinCancel">Скасувати</button>
@@ -844,8 +844,13 @@ function raise(a){
 $('alOk').onclick = ()=>{ if(S.alert==='can') S.canLost=false; S.alert=null; applyLayers(); };
 
 /* ---------- PIN ---------- */
-let entry='', fails=0, lockUntil=0;
-function openPin(){ S.modal='pin'; entry=''; drawPin(); $('pinMsg').textContent=''; applyLayers(); }
+/* stage: 'check' opens the settings, 'new' then 'confirm' change the PIN from the settings */
+let entry='', fails=0, lockUntil=0, pinStage='check', pinFirst='';
+const PIN_WORDS={check:['Батьківський режим','Введіть PIN, щоб змінити налаштування'],
+  new:['Новий PIN-код','Введіть новий PIN із чотирьох цифр'], confirm:['Новий PIN-код','Повторіть новий PIN, щоб не помилитися']};
+function pinWords(){ $('pinTitle').textContent=PIN_WORDS[pinStage][0]; $('pinSub').textContent=PIN_WORDS[pinStage][1]; }
+function openPin(stage='check'){ pinStage=stage; pinFirst=''; S.modal='pin'; entry=''; drawPin(); pinWords(); $('pinMsg').textContent=''; applyLayers(); }
+function pinShake(){ const dots=$('pinDots'); dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); setTimeout(()=>{ entry=''; drawPin(); },400); }
 function drawPin(){ [...$('pinDots').children].forEach((d,i)=>d.classList.toggle('f',i<entry.length)); }
 $('pinPad').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||Date.now()<lockUntil) return;
@@ -853,10 +858,14 @@ $('pinPad').addEventListener('click',e=>{
   if(k==='del') entry=entry.slice(0,-1); else if(entry.length<4) entry+=k;
   drawPin();
   if(entry.length===4){
-    if(entry===S.pin){ fails=0; setTimeout(()=>{ openSettings(); },150); }
+    if(pinStage==='new'){ pinFirst=entry; pinStage='confirm'; entry=''; setTimeout(()=>{ drawPin(); pinWords(); $('pinMsg').textContent=''; },150); }
+    else if(pinStage==='confirm'){
+      if(entry===pinFirst){ S.pin=entry; pinStage='check'; setTimeout(()=>{ openSettings('screen'); toast('PIN-код змінено'); },150); }
+      else{ pinStage='new'; pinShake(); pinWords(); $('pinMsg').textContent='PIN не збігся, введіть новий ще раз'; }
+    }
+    else if(entry===S.pin){ fails=0; setTimeout(()=>{ openSettings(); },150); }
     else{
-      fails++; const dots=$('pinDots'); dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
-      setTimeout(()=>{ entry=''; drawPin(); },400);
+      fails++; pinShake();
       if(fails>=3){ lockUntil=Date.now()+15000; fails=0; lockTick(); } else $('pinMsg').textContent='Невірний PIN';
     }
   }
@@ -867,7 +876,7 @@ function lockTick(){
   $('pinMsg').textContent = left>0 ? `Забагато спроб. Зачекайте ${left} с` : '';
   if(left>0) setTimeout(lockTick,250);
 }
-$('pinCancel').onclick=()=>{ S.modal=null; applyLayers(); };
+$('pinCancel').onclick=()=>{ if(pinStage==='check'){ S.modal=null; applyLayers(); } else { pinStage='check'; openSettings('screen'); } };
 
 /* hold to open */
 const hz=$('holdZone'); let holdT=null, holding=false;
@@ -937,7 +946,7 @@ $('ecoAt').addEventListener('input',e=>{ S.ecoAt=+e.target.value; syncSettings()
 $('settings').addEventListener('click',e=>{ const b=e.target.closest('[data-rc]'); if(b){ S[b.dataset.rc]=!S[b.dataset.rc]; syncSettings(); settingsLive(); } });
 $('retAt').addEventListener('input',e=>{ S.returnAt=+e.target.value; lowShown=false; syncSettings(); });
 $('capAt').addEventListener('input',e=>{ S.chargeCap=+e.target.value; syncSettings(); });
-$('pinChange').onclick=()=>toast('Зміна PIN: введіть новий двічі (у прототипі не реалізовано)');
+$('pinChange').onclick=()=>openPin('new');
 
 /* status and BMS values follow the car while the settings are open */
 function settingsLive(){

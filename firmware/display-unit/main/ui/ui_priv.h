@@ -121,6 +121,7 @@ void alert_show(alert_t a);
 void toast(const char *txt);
 void pin_create(lv_obj_t *parent);
 void pin_open(void);
+void pin_change_open(void); /* from the settings: the new PIN twice */
 void settings_create(lv_obj_t *parent);
 typedef enum { SEC_STATUS, SEC_SPEED, SEC_CALIB, SEC_TIME, SEC_SCREEN, SEC_COUNT } set_sec_t;
 void settings_open(set_sec_t sec);

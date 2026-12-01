@@ -140,6 +140,15 @@ int main(int argc, char **argv)
     tap(140, 120 + 64 * 2); run_ms(300); snap("18b_calib");
     tap(140, 120 + 64 * 3); run_ms(300); snap("18c_time");
     tap(140, 120 + 64 * 4); run_ms(300); snap("18d_screen");
+    /* PIN change: the new PIN twice, a mismatch first */
+    tap(899, 374); run_ms(300); snap("18g_pin_new");
+    key('5'); key('6'); key('7'); key('8'); run_ms(100); snap("18h_pin_confirm");
+    key('5'); key('6'); key('7'); key('9'); run_ms(100); snap("18i_pin_mismatch");
+    run_ms(600);
+    key('5'); key('6'); key('7'); key('8'); key('5'); key('6'); key('7'); key('8'); run_ms(300);
+    snap("18j_pin_changed");
+    tap(899, 374); run_ms(300); /* and back to 1234 for the rest */
+    key('1'); key('2'); key('3'); key('4'); key('1'); key('2'); key('3'); key('4'); run_ms(300);
     tap(1024 - 30 - 684 + 240 + 50, 100 + 112 + 50); run_ms(1200); snap("18d2_screen_auto");
     tap(1024 - 30 - 684 + 240 + 50, 100 + 112 + 50); run_ms(300);
     tx = 874; ty = 262; tdown = true; run_ms(30);

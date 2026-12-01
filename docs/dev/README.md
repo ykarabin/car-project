@@ -65,7 +65,7 @@ ctest --test-dir build/host-tests --output-on-failure
 Збірка `tests/` містить і тести Gateway та протоколу модуля комфорту: 41 тест
 (35 ECU, 5 Gateway, 1 `comfort_link`). `firmware/remote-gateway/tests` і
 `firmware/comfort-module/tests` (4 тести: RDS, список станцій, відповіді веденого
-I²C, консоль) і `firmware/display-unit/tests` (7 тестів: модель стану й NVS, кроки
+I²C, консоль) і `firmware/display-unit/tests` (8 тестів: PIN, модель стану й NVS, кроки
 часу, десяткова кома, регістри PCF85063, крива підсвітки, компенсація BME280, люкси
 VEML7700) — окремі проєкти CMake,
 так само їх запускає CI. Тести моделюють

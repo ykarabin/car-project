@@ -645,7 +645,8 @@ static void theme_open_cb(lv_event_t *e)
 static void pin_change_cb(lv_event_t *e)
 {
     (void)e;
-    toast("Зміна PIN: введіть новий двічі (у демо не реалізовано)");
+    ui_save_settings(); /* the other settings first, as when the settings close */
+    pin_change_open();
 }
 
 static void screen_create(lv_obj_t *p)

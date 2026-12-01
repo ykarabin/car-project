@@ -1,4 +1,4 @@
-set(UI_SRCS "ui/fmt.c" "ui/state.c" "ui/time_edit.c" "ui/ui.c" "ui/ui_auto.c" "ui/ui_char.c" "ui/ui_charge.c" "ui/ui_common.c"
+set(UI_SRCS "ui/fmt.c" "ui/pin_flow.c" "ui/state.c" "ui/time_edit.c" "ui/ui.c" "ui/ui_auto.c" "ui/ui_char.c" "ui/ui_charge.c" "ui/ui_common.c"
             "ui/ui_drive.c" "ui/ui_kids.c" "ui/ui_light.c" "ui/ui_overlays.c" "ui/ui_pin.c"
             "ui/ui_radio.c" "ui/ui_settings.c" "ui/ui_splash.c" "ui/ui_theme.c")
 # fonts and pictures from tools/make_*.py and make_fonts.sh
