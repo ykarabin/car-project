@@ -17,15 +17,27 @@ static void test_request_round_trip(void)
                                   .car = COMFORT_CAR_ALERT | COMFORT_CAR_LIGHTS,
                                   .speed = 200U,
                                   .want = COMFORT_MSG_STATION,
-                                  .index = 7U};
+                                  .index = 7U,
+                                  .ambient = 128U};
     uint8_t buf[COMFORT_FRAME_MAX];
     const int n = comfort_encode_request(buf, sizeof buf, &in);
-    assert(n == 13);
+    assert(n == 14);
     assert(buf[0] == COMFORT_SOF && comfort_frame_type(buf, (size_t)n) == COMFORT_MSG_REQUEST);
     comfort_request_t out;
     assert(comfort_decode_request(buf, (size_t)n, &out));
     assert(out.seq == in.seq && out.cmd == in.cmd && out.arg == in.arg && out.car == in.car);
     assert(out.want == in.want && out.index == in.index && out.speed == in.speed);
+    assert(out.ambient == 128U);
+
+    /* an older display sends eight bytes, without the ambient light */
+    uint8_t old[COMFORT_FRAME_MAX] = {COMFORT_SOF, COMFORT_MSG_REQUEST, 8U, 5U, 0U, 0U, 0U, 1U,
+                                      2U,          COMFORT_MSG_STATE,   0U};
+    const uint16_t crc = comfort_crc16(&old[1], 10U);
+    old[11] = (uint8_t)(crc >> 8U);
+    old[12] = (uint8_t)(crc & 0xFFU);
+    assert(comfort_decode_request(old, 13U, &out));
+    assert(out.seq == 5U && out.car == 1U && out.speed == 2U);
+    assert(out.ambient == COMFORT_AMBIENT_UNKNOWN);
 
     const comfort_request_t neg = {.cmd = COMFORT_CMD_STEP, .arg = -1};
     assert(comfort_encode_request(buf, sizeof buf, &neg) > 0);

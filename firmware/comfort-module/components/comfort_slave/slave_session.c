@@ -11,7 +11,7 @@ void slave_session_answer(slave_session_t *session, const comfort_slave_handlers
     if (rx != NULL) {
         if (comfort_decode_request(rx, rx_len, &req)) {
             ++session->requests;
-            handlers->car(req.car, req.speed);
+            handlers->car(req.car, req.speed, req.ambient);
             const bool fresh = !session->have_seq || (req.seq != session->last_seq);
             if ((req.cmd != (uint8_t)COMFORT_CMD_NONE) && fresh) {
                 handlers->command(req.cmd, req.arg);

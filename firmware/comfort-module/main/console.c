@@ -47,13 +47,15 @@ static void print_light(void)
     static const char *const FX[COMFORT_FX_COUNT] = {"solid", "rainbow", "wave", "speed"};
     comfort_light_state_t s;
     lights_get_state(&s);
+    const uint8_t ambient = lights_ambient();
     (void)printf("light fx %s  cabin %s colour %u bright %u  feet %s colour %u%s bright %u  strips "
-                 "%s  ~%u mA\n",
+                 "%s  ~%u mA  ambient %u (%u %%)\n",
                  FX[s.light.fx % COMFORT_FX_COUNT], s.light.cabin_on ? "on" : "off",
                  (unsigned)s.light.cabin, (unsigned)s.light.cabin_bright,
                  s.light.feet_on ? "on" : "off", (unsigned)s.light.feet,
                  s.light.feet_sync ? " (as cabin)" : "", (unsigned)s.light.feet_bright,
-                 s.ready ? "ok" : "FAIL", (unsigned)lights_current_ma());
+                 s.ready ? "ok" : "FAIL", (unsigned)lights_current_ma(), (unsigned)ambient,
+                 (unsigned)(comfort_light_ambient(ambient) / 10U));
 }
 
 static void run_console(const console_command_t *c)

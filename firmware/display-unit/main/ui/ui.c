@@ -447,7 +447,7 @@ static void frame_cb(lv_timer_t *t)
      * off while charging */
     const float limit = state_scale_end();
     const float share = (limit > 0.0f) ? fminf(1.0f, S.speed / limit) : 0.0f;
-    comfort_master_set_car(car_flags(), (uint8_t)lroundf(share * 255.0f));
+    comfort_master_set_car(car_flags(), (uint8_t)lroundf(share * 255.0f), state_ambient_level());
     if (main && (lv_obj_has_flag(N.l_charge, LV_OBJ_FLAG_HIDDEN) == S.charging)) {
         ui_apply_layers();
     }

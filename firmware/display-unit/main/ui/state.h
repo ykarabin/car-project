@@ -72,6 +72,8 @@ bool state_no_limit(float limit); /* past the top speed: "макс" */
 /* the screen brightness for the ambient light, 30..100 % in 5 % steps: 30 % in the dark, full at
  * 10 000 lx and up; it moves only when the light changes enough to be worth it */
 int state_auto_brightness(float lux, int current);
+/* the light sensor for the comfort module (COMFORT_AMBIENT_*): 0 without it */
+uint8_t state_ambient_level(void);
 
 /* settings: a level's limit (past the top speed it becomes LIMIT_NONE; turtle <= hare <= cheetah
  * stays true), the reverse limit and the top speed (finite limits fit under it) */

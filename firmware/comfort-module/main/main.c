@@ -20,10 +20,10 @@ static void on_command(uint8_t cmd, int16_t arg)
     }
 }
 
-static void on_car(uint8_t car, uint8_t speed)
+static void on_car(uint8_t car, uint8_t speed, uint8_t ambient)
 {
     radio_set_car(car);
-    lights_set_car(car, speed);
+    lights_set_car(car, speed, ambient);
 }
 
 static void require(esp_err_t err, const char *what)

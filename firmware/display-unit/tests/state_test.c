@@ -140,6 +140,22 @@ static void test_auto_brightness(void)
     }
 }
 
+static void test_ambient_level(void)
+{
+    fake_nvs_reset();
+    state_init();
+    assert(state_ambient_level() == 0U); /* no sensor */
+    S.lux_ok = true;
+    S.lux = 0.0f;
+    assert(state_ambient_level() == 1U);
+    S.lux = 1.0f;
+    assert(state_ambient_level() >= 19U && state_ambient_level() <= 21U);
+    S.lux = 100.0f;
+    assert(state_ambient_level() >= 127U && state_ambient_level() <= 129U);
+    S.lux = 50000.0f;
+    assert(state_ambient_level() == 255U);
+}
+
 static void test_auto_brightness_is_saved(void)
 {
     fake_nvs_reset();
@@ -154,6 +170,7 @@ static void test_auto_brightness_is_saved(void)
 int main(void)
 {
     test_auto_brightness();
+    test_ambient_level();
     test_auto_brightness_is_saved();
     test_defaults();
     test_limits_keep_order_and_snap_to_max();

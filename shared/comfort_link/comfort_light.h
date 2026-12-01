@@ -38,11 +38,19 @@ typedef struct {
     uint32_t t_ms;
     uint8_t speed; /* share of the speed limit, 255 = at the limit */
     bool reverse;
-    bool calm;  /* an alert is up: steady colour at 30 %, nothing moves */
-    bool still; /* a picture for the display: no time, brighter so dim choices stay readable */
+    bool calm;       /* an alert is up: steady colour at 30 %, nothing moves */
+    bool still;      /* a picture for the display: no time, brighter so dim choices stay readable */
+    uint8_t ambient; /* the light around the car; dims the strips in the dark */
 } comfort_light_in_t;
 
+/* The display's light sensor as one byte: 0 when there is none, else 1 + 254 * log10(1 + lux) / 4,
+ * so about 20 at 1 lx, 67 at 10 lx, 128 at 100 lx, 191 at 1 000 lx and 255 from 10 000 lx. */
+#define COMFORT_AMBIENT_UNKNOWN 0U
+
 bool comfort_light_valid(const comfort_light_t *light);
+/* per mille for the light around the car: full in daylight (1 000 lx and up), 35 % at night
+ * (10 lx and below), in between along the log scale; unknown keeps full */
+uint32_t comfort_light_ambient(uint8_t ambient);
 /* the same choices, field by field (memcmp would compare the padding too) */
 bool comfort_light_equal(const comfort_light_t *a, const comfort_light_t *b);
 void comfort_light_cabin(const comfort_light_t *light, uint32_t u, const comfort_light_in_t *in,

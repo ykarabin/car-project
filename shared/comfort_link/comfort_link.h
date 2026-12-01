@@ -63,6 +63,8 @@ typedef struct {
     uint8_t speed; /* share of the speed limit, 255 = at the limit */
     uint8_t want;
     uint8_t index;
+    uint8_t ambient; /* the light around the car, see comfort_light.h; a request without it (an
+                        older display) reads as COMFORT_AMBIENT_UNKNOWN */
 } comfort_request_t;
 
 #define COMFORT_ST_STEREO 0x01U

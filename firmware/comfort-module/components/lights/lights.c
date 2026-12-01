@@ -68,6 +68,7 @@ static uint8_t s_feet_rgb[FEET_LEDS * 3U];
 
 static volatile uint8_t s_lt_car;
 static volatile uint8_t s_speed;
+static volatile uint8_t s_ambient;
 static volatile int64_t s_car_at;
 static volatile lights_mode_t s_mode;
 static volatile uint8_t s_test_red;
@@ -262,6 +263,7 @@ static void render_effect(void)
         /* an alert, or no word from the display: steady and dim */
         .calm = ((car & COMFORT_CAR_ALERT) != 0U) || ((now - s_car_at) > LINK_TIMEOUT_US),
         .still = false,
+        .ambient = s_ambient,
     };
     s_ma = light_frame(&LAYOUT, &light, &in, s_dash_rgb, s_door_rgb, s_feet_rgb);
 }
@@ -365,11 +367,17 @@ void lights_command(uint8_t cmd, int16_t arg)
     }
 }
 
-void lights_set_car(uint8_t car, uint8_t speed)
+void lights_set_car(uint8_t car, uint8_t speed, uint8_t ambient)
 {
     s_lt_car = car;
     s_speed = speed;
+    s_ambient = ambient;
     s_car_at = esp_timer_get_time();
+}
+
+uint8_t lights_ambient(void)
+{
+    return s_ambient;
 }
 
 void lights_get_state(comfort_light_state_t *state)

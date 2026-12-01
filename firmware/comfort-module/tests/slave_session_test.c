@@ -9,6 +9,7 @@ static uint8_t last_cmd;
 static int16_t last_arg;
 static uint8_t last_car;
 static uint8_t last_speed;
+static uint8_t last_ambient;
 
 static void on_command(uint8_t cmd, int16_t arg)
 {
@@ -17,10 +18,11 @@ static void on_command(uint8_t cmd, int16_t arg)
     last_arg = arg;
 }
 
-static void on_car(uint8_t car, uint8_t speed)
+static void on_car(uint8_t car, uint8_t speed, uint8_t ambient)
 {
     last_car = car;
     last_speed = speed;
+    last_ambient = ambient;
 }
 
 static void on_light(comfort_light_state_t *light)
@@ -63,7 +65,8 @@ static size_t request(uint8_t *buf, uint8_t seq, uint8_t cmd, int16_t arg, uint8
                                    .car = COMFORT_CAR_ALERT,
                                    .speed = 99U,
                                    .want = want,
-                                   .index = index};
+                                   .index = index,
+                                   .ambient = 40U};
     const int n = comfort_encode_request(buf, COMFORT_FRAME_MAX, &req);
     assert(n > 0);
     return (size_t)n;
@@ -80,7 +83,7 @@ static void test_command_runs_once_per_seq(void)
     size_t n = request(rx, 7U, COMFORT_CMD_VOLUME, 9, COMFORT_MSG_STATE, 0U);
     slave_session_answer(&s, &HANDLERS, rx, n, tx);
     assert(commands == 1U && last_cmd == COMFORT_CMD_VOLUME && last_arg == 9 &&
-           last_car == COMFORT_CAR_ALERT && last_speed == 99U);
+           last_car == COMFORT_CAR_ALERT && last_speed == 99U && last_ambient == 40U);
     assert(comfort_decode_state(tx, sizeof(tx), &st) && st.ack_seq == 7U && st.freq == 10210U);
 
     slave_session_answer(&s, &HANDLERS, rx, n, tx); /* a retry of the same seq */

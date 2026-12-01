@@ -45,12 +45,38 @@ bool comfort_light_equal(const comfort_light_t *a, const comfort_light_t *b)
            (a->cabin_bright == b->cabin_bright) && (a->feet_bright == b->feet_bright);
 }
 
-/* a brightness setting in per mille; a still picture never goes very dark */
+#define AMBIENT_NIGHT 67U /* about 10 lx */
+#define AMBIENT_DAY 191U  /* about 1 000 lx */
+#define NIGHT_SCALE 350U
+
+uint32_t comfort_light_ambient(uint8_t ambient)
+{
+    uint32_t scale = PERMILLE;
+    if (ambient == 0U) {
+        /* no sensor: as set */
+    } else if (ambient <= AMBIENT_NIGHT) {
+        scale = NIGHT_SCALE;
+    } else if (ambient < AMBIENT_DAY) {
+        const uint32_t into = (uint32_t)ambient - AMBIENT_NIGHT;
+        scale = NIGHT_SCALE + (((PERMILLE - NIGHT_SCALE) * into) / (AMBIENT_DAY - AMBIENT_NIGHT));
+    } else {
+        /* daylight: as set */
+    }
+    return scale;
+}
+
+/* a brightness setting in per mille; a still picture never goes very dark and ignores the
+ * light around */
 static uint32_t scale_of(uint8_t brightness, const comfort_light_in_t *in)
 {
     const uint32_t b = brightness;
-    return in->still ? (350U + ((650U * b) / COMFORT_LIGHT_BRIGHT_MAX)) :
-                       ((PERMILLE * b) / COMFORT_LIGHT_BRIGHT_MAX);
+    uint32_t scale = (PERMILLE * b) / COMFORT_LIGHT_BRIGHT_MAX;
+    if (in->still) {
+        scale = 350U + ((650U * b) / COMFORT_LIGHT_BRIGHT_MAX);
+    } else {
+        scale = (scale * comfort_light_ambient(in->ambient)) / PERMILLE;
+    }
+    return scale;
 }
 
 static void set_scaled(uint8_t rgb[3], const uint8_t colour[3], uint32_t level, uint32_t scale)

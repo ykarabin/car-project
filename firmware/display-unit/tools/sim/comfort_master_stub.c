@@ -42,10 +42,11 @@ void comfort_master_get(comfort_view_t *v)
     if (!V.online) seed();
     *v = V;
 }
-void comfort_master_set_car(uint8_t car, uint8_t speed)
+void comfort_master_set_car(uint8_t car, uint8_t speed, uint8_t ambient)
 {
     (void)car;
     (void)speed;
+    (void)ambient;
 }
 
 void comfort_master_cmd(uint8_t cmd, int16_t arg)

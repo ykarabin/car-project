@@ -26,7 +26,7 @@ esp_err_t comfort_master_start(void);
 void comfort_master_get(comfort_view_t *v);
 uint32_t comfort_master_change(void);
 void comfort_master_cmd(uint8_t cmd, int16_t arg);
-/* COMFORT_CAR_* flags, speed as a share of the limit */
-void comfort_master_set_car(uint8_t car, uint8_t speed);
+/* COMFORT_CAR_* flags, speed as a share of the limit, the light around (COMFORT_AMBIENT_*) */
+void comfort_master_set_car(uint8_t car, uint8_t speed, uint8_t ambient);
 
 #endif

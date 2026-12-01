@@ -46,6 +46,7 @@ static comfort_view_t s_view; /* written by the link task, guarded by s_lock */
 static volatile uint32_t s_change;
 static volatile uint8_t s_car;
 static volatile uint8_t s_speed;
+static volatile uint8_t s_ambient;
 
 static void lock(void)
 {
@@ -115,6 +116,7 @@ static comfort_request_t next_request(link_t *l)
                              .arg = l->pending.arg,
                              .car = s_car,
                              .speed = s_speed,
+                             .ambient = s_ambient,
                              .want = (uint8_t)COMFORT_MSG_STATE};
     bool ask_light = is_light(l->pending.cmd);
     if (!ask_light && (l->pending.cmd == CMD_NONE)) {
@@ -312,8 +314,9 @@ void comfort_master_cmd(uint8_t cmd, int16_t arg)
     }
 }
 
-void comfort_master_set_car(uint8_t car, uint8_t speed)
+void comfort_master_set_car(uint8_t car, uint8_t speed, uint8_t ambient)
 {
     s_car = car;
     s_speed = speed;
+    s_ambient = ambient;
 }

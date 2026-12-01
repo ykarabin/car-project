@@ -183,6 +183,17 @@ int state_auto_brightness(float lux, int current)
     return (b < 30) ? 30 : ((b > 100) ? 100 : b);
 }
 
+uint8_t state_ambient_level(void)
+{
+    uint8_t level = 0U;
+    if (S.lux_ok) {
+        const float share = fminf(1.0f, log10f(1.0f + fmaxf(0.0f, S.lux)) / 4.0f);
+        const long v = 1L + lroundf(254.0f * share);
+        level = (uint8_t)v;
+    }
+    return level;
+}
+
 bool state_no_limit(float limit)
 {
     return limit > S.top_speed;

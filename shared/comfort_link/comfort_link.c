@@ -87,7 +87,8 @@ static void get_text(char *dst, const uint8_t *p, size_t width)
     dst[width] = '\0';
 }
 
-#define REQ_LEN 8U
+#define REQ_LEN 9U
+#define REQ_LEN_OLD 8U /* before the ambient light byte */
 
 int comfort_encode_request(uint8_t *buf, size_t size, const comfort_request_t *req)
 {
@@ -102,12 +103,17 @@ int comfort_encode_request(uint8_t *buf, size_t size, const comfort_request_t *r
     p[5] = req->speed;
     p[6] = req->want;
     p[7] = req->index;
+    p[8] = req->ambient;
     return frame_close(buf, size, COMFORT_MSG_REQUEST, REQ_LEN);
 }
 
 bool comfort_decode_request(const uint8_t *buf, size_t size, comfort_request_t *req)
 {
     const uint8_t *p = payload(buf, size, COMFORT_MSG_REQUEST, REQ_LEN);
+    const bool old = p == NULL;
+    if (old) {
+        p = payload(buf, size, COMFORT_MSG_REQUEST, REQ_LEN_OLD);
+    }
     if ((p == NULL) || (req == NULL)) {
         return false;
     }
@@ -118,6 +124,7 @@ bool comfort_decode_request(const uint8_t *buf, size_t size, comfort_request_t *
     req->speed = p[5];
     req->want = p[6];
     req->index = p[7];
+    req->ambient = old ? COMFORT_AMBIENT_UNKNOWN : p[8];
     return true;
 }
 

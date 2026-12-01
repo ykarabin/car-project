@@ -151,6 +151,36 @@ static void test_zone_brightness(void)
     assert(feet[0] == 255U);
 }
 
+static void test_ambient(void)
+{
+    assert(comfort_light_ambient(COMFORT_AMBIENT_UNKNOWN) == 1000U);
+    assert(comfort_light_ambient(20U) == 350U);   /* about 1 lx */
+    assert(comfort_light_ambient(255U) == 1000U); /* daylight */
+    const uint32_t room = comfort_light_ambient(128U);
+    assert(room > 350U && room < 1000U);
+    uint32_t last = 0U;
+    for (uint32_t a = 1U; a <= 255U; ++a) {
+        const uint32_t s = comfort_light_ambient((uint8_t)a);
+        assert(s >= last);
+        last = s;
+    }
+
+    /* at night the strips dim, a still picture for the display does not */
+    const comfort_light_t l = light(COMFORT_FX_SOLID);
+    comfort_light_in_t in = {0};
+    uint8_t day[3];
+    uint8_t night[3];
+    comfort_light_cabin(&l, 500U, &in, day);
+    in.ambient = 20U;
+    comfort_light_cabin(&l, 500U, &in, night);
+    assert(night[0] < day[0] && (night[0] * 100U) / day[0] <= 36U);
+    comfort_light_in_t still = {.still = true};
+    comfort_light_cabin(&l, 500U, &still, day);
+    still.ambient = 20U;
+    comfort_light_cabin(&l, 500U, &still, night);
+    assert(night[0] == day[0]);
+}
+
 static void test_equal(void)
 {
     const comfort_light_t a = light(COMFORT_FX_WAVE);
@@ -166,6 +196,7 @@ static void test_equal(void)
 int main(void)
 {
     test_equal();
+    test_ambient();
     test_solid_and_brightness();
     test_zone_switches();
     test_zone_brightness();
