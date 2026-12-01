@@ -166,7 +166,10 @@ void ui_raise(alert_t a);
 void ui_set_level(int level);
 void ui_set_theme(int theme, bool save); /* wraps around; save = remember the choice */
 void ui_save_settings(void);             /* to NVS; a toast if that fails */
-void ui_set_brightness(int pct);
+void ui_set_brightness(int pct);         /* applies it now: the backlight, or the veil */
+void ui_apply_brightness(void); /* the light sensor's when "Авто" is on and it answers, else S */
+int ui_brightness_shown(void);
+bool ui_brightness_auto(void);
 typedef enum {
     SCENE_SPLASH,
     SCENE_DRIVE,

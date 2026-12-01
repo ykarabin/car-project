@@ -11,6 +11,7 @@
 #include "freertos/FreeRTOS.h"
 #include "nvs_flash.h"
 #include "rtc.h"
+#include "sensors.h"
 #include "sdkconfig.h"
 #include "ui.h"
 
@@ -127,6 +128,7 @@ void app_main(void)
     require(board_init(tear, &panel, &touch), "board");
     optional(rtc_start(), "rtc"); /* the system time, before the UI shows the clock */
     optional(backlight_start(), "backlight PWM (dimming with the veil)");
+    optional(sensors_start(), "sensors");
 
     esp_lv_adapter_config_t acfg = ESP_LV_ADAPTER_DEFAULT_CONFIG();
     acfg.task_stack_size = 16U * 1024U;

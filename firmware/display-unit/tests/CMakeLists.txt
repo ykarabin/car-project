@@ -30,7 +30,19 @@ add_executable(backlight_curve_test backlight_curve_test.c ${BACKLIGHT}/backligh
 target_include_directories(backlight_curve_test PRIVATE ${BACKLIGHT})
 add_test(NAME backlight_duty COMMAND backlight_curve_test)
 
-foreach(target state_test time_edit_test fmt_test pcf85063_test backlight_curve_test)
+set(SENSORS ../components/sensors)
+add_executable(bme280_test bme280_test.c ${SENSORS}/bme280.c)
+target_include_directories(bme280_test PRIVATE ${SENSORS})
+target_link_libraries(bme280_test PRIVATE m)
+add_test(NAME bme280_compensation COMMAND bme280_test)
+
+add_executable(veml7700_test veml7700_test.c ${SENSORS}/veml7700.c)
+target_include_directories(veml7700_test PRIVATE ${SENSORS})
+target_link_libraries(veml7700_test PRIVATE m)
+add_test(NAME veml7700_lux_and_ranges COMMAND veml7700_test)
+
+foreach(target state_test time_edit_test fmt_test pcf85063_test backlight_curve_test bme280_test
+               veml7700_test)
     set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
     target_compile_options(${target} PRIVATE ${STRICT})
 endforeach()

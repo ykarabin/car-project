@@ -5,7 +5,7 @@ set(UI_SRCS "ui/fmt.c" "ui/state.c" "ui/time_edit.c" "ui/ui.c" "ui/ui_auto.c" "u
 file(GLOB ASSET_SRCS "assets/*.c")
 idf_component_register(SRCS "main.c" ${UI_SRCS} ${ASSET_SRCS}
                        INCLUDE_DIRS "." "ui" "assets"
-                       PRIV_REQUIRES board rtc backlight comfort_master comfort_link nvs_flash
+                       PRIV_REQUIRES board rtc backlight sensors comfort_master comfort_link nvs_flash
                                      esp_timer)
 # strict warnings for our own code, not for the generated assets
 set_source_files_properties("main.c" ${UI_SRCS} PROPERTIES COMPILE_OPTIONS

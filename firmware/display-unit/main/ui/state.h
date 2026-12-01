@@ -40,8 +40,9 @@ typedef struct {
     float rev_limit;      /* km/h in reverse, never above the level's own */
     float top_speed;      /* km/h the car really reaches: the end of the scale (Калібрування) */
     int wheel_cm;
-    int brightness; /* % */
-    int theme;      /* gauge theme, THEME_* in ui_priv.h */
+    int brightness;   /* %, set by hand */
+    bool auto_bright; /* follow the light sensor instead */
+    int theme;        /* gauge theme, THEME_* in ui_priv.h */
     char pin[5];
 
     /* derived / simulated */
@@ -49,8 +50,12 @@ typedef struct {
     bool at_limit;
     float odo; /* km */
     float trip;
-    float outdoor;   /* outside temperature, C */
-    bool outdoor_ok; /* an outdoor sensor is connected */
+    float outdoor;   /* outside temperature, C (BME280) */
+    bool outdoor_ok; /* the BME280 answers */
+    float humidity;  /* % RH */
+    float pressure;  /* hPa */
+    float lux;       /* ambient light (VEML7700) */
+    bool lux_ok;     /* the VEML7700 answers */
     bool demo;
     float demo_t;
 } dash_state_t;
@@ -64,6 +69,9 @@ void state_tick(float dt, bool running);
 float state_effective_limit(void); /* LIMIT_NONE when nothing limits */
 float state_scale_end(void);      /* where the speed scale ends: the limit, at most the top speed */
 bool state_no_limit(float limit); /* past the top speed: "макс" */
+/* the screen brightness for the ambient light, 30..100 % in 5 % steps: 30 % in the dark, full at
+ * 10 000 lx and up; it moves only when the light changes enough to be worth it */
+int state_auto_brightness(float lux, int current);
 
 /* settings: a level's limit (past the top speed it becomes LIMIT_NONE; turtle <= hare <= cheetah
  * stays true), the reverse limit and the top speed (finite limits fit under it) */

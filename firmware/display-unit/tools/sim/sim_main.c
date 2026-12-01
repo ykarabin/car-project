@@ -14,6 +14,7 @@
 
 int64_t sim_us;
 extern bool sim_rtc_known;
+extern bool sim_sensors_ok;
 static uint16_t fb[W * H];
 static int tx, ty;
 static bool tdown;
@@ -139,6 +140,8 @@ int main(int argc, char **argv)
     tap(140, 120 + 64 * 2); run_ms(300); snap("18b_calib");
     tap(140, 120 + 64 * 3); run_ms(300); snap("18c_time");
     tap(140, 120 + 64 * 4); run_ms(300); snap("18d_screen");
+    tap(1024 - 30 - 684 + 240 + 50, 100 + 112 + 50); run_ms(1200); snap("18d2_screen_auto");
+    tap(1024 - 30 - 684 + 240 + 50, 100 + 112 + 50); run_ms(300);
     tx = 874; ty = 262; tdown = true; run_ms(30);
     for (int x = 874; x >= 740; x -= 10) { tx = x; run_ms(10); }
     snap("18e_bright_dragging");   /* only the number follows the finger */
@@ -233,6 +236,7 @@ int main(int argc, char **argv)
     drag(250, 300, 850, 320, 200); drag(250, 300, 850, 320, 200); run_ms(300);
     sim_rtc_known = false; run_ms(100); snap("90_clock_unknown");
     settings_open(SEC_STATUS); run_ms(1200); snap("91_status_clock_unknown");
+    sim_sensors_ok = false; run_ms(2200); snap("91a_status_no_sensors"); sim_sensors_ok = true; run_ms(1200);
     tap(140, 120 + 64 * 3); run_ms(300); snap("91b_time_unknown");
     tap(562, 165); tap(742, 311); tap(490, 428); run_ms(100); snap("92_time_edited");
     tap(410, 514); run_ms(300); snap("93_time_saved");

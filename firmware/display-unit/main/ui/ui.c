@@ -10,6 +10,7 @@
 #include "comfort_master.h"
 #include "backlight.h"
 #include "rtc.h"
+#include "sensors.h"
 #include "ui.h"
 #include "ui_priv.h"
 
@@ -122,10 +123,13 @@ void ui_set_theme(int theme, bool save)
     toast(b);
 }
 
+static int bright_shown = -1;
+
 void ui_set_brightness(int pct)
 {
     /* without the PWM wire the backlight is on/off only, so dimming is a black veil on the top
      * layer */
+    bright_shown = pct;
     backlight_set(pct);
     lv_opa_t opa = LV_OPA_TRANSP;
     if (!backlight_ok()) {
@@ -134,6 +138,25 @@ void ui_set_brightness(int pct)
     }
     lv_obj_set_style_bg_opa(N.dim, opa, 0U);
     ui_show(N.dim, (uint32_t)opa > 0U);
+}
+
+int ui_brightness_shown(void)
+{
+    return bright_shown;
+}
+
+bool ui_brightness_auto(void)
+{
+    return S.auto_bright && S.lux_ok;
+}
+
+void ui_apply_brightness(void)
+{
+    const int pct =
+        ui_brightness_auto() ? state_auto_brightness(S.lux, bright_shown) : S.brightness;
+    if (pct != bright_shown) {
+        ui_set_brightness(pct);
+    }
 }
 
 /* ---------------- scenes ---------------- */
@@ -346,6 +369,24 @@ static void dev_btn_cb(lv_event_t *e)
 }
 
 /* ---------------- frame loop ---------------- */
+/* the sensors' last readings into the model, once a second */
+static void sensors_poll(void)
+{
+    sensors_t sn;
+    sensors_get(&sn);
+    S.outdoor_ok = sn.env_ok;
+    if (sn.env_ok) {
+        S.outdoor = sn.temp_c;
+        S.humidity = sn.humidity;
+        S.pressure = sn.pressure_hpa;
+    }
+    S.lux_ok = sn.light_ok;
+    if (sn.light_ok) {
+        S.lux = sn.lux;
+    }
+    ui_apply_brightness();
+}
+
 /* what the comfort module needs to know about the car */
 static uint8_t car_flags(void)
 {
@@ -423,6 +464,12 @@ static void frame_cb(lv_timer_t *t)
             (void)snprintf(b, sizeof b, "%02d:%02d", mins / 60, mins % 60);
         }
         lv_label_set_text(clock_lbl, b);
+    }
+    static uint32_t sensors_s = UINT32_MAX;
+    const uint32_t s = lv_tick_get() / 1000U;
+    if (s != sensors_s) {
+        sensors_s = s;
+        sensors_poll();
     }
     settings_tick();
 }

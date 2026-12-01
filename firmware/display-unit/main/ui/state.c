@@ -85,6 +85,9 @@ static void load_settings(void)
     if ((nvs_get_u8(h, "bright", &v) == ESP_OK) && (v >= 30U) && (v <= 100U)) {
         S.brightness = (int)v;
     }
+    if (nvs_get_u8(h, "autobr", &v) == ESP_OK) {
+        S.auto_bright = v != 0U;
+    }
     if ((nvs_get_u8(h, "theme", &v) == ESP_OK) && (v < THEMES)) {
         S.theme = (int)v;
     }
@@ -115,9 +118,9 @@ void state_init(void)
     S.brightness = 100;
     (void)strcpy(S.pin, "1234");
     S.odo = 42.0f;
-    S.trip = 1.4f;     /* demo value; the real one resets daily */
-    S.outdoor = 12.0f; /* demo value until the sensor is wired */
-    S.outdoor_ok = true;
+    S.trip = 1.4f;        /* demo value; the real one resets daily */
+    S.outdoor_ok = false; /* until the BME280 answers */
+    S.lux_ok = false;
     S.demo = true;
     load_settings();
 }
@@ -143,6 +146,9 @@ esp_err_t state_save_settings(void)
         err = nvs_set_u8(h, "bright", (uint8_t)S.brightness);
     }
     if (err == ESP_OK) {
+        err = nvs_set_u8(h, "autobr", S.auto_bright ? 1U : 0U);
+    }
+    if (err == ESP_OK) {
         err = nvs_set_u8(h, "theme", (uint8_t)S.theme);
     }
     if (err == ESP_OK) {
@@ -164,6 +170,17 @@ float state_effective_limit(void)
 float state_scale_end(void)
 {
     return fminf(state_effective_limit(), S.top_speed);
+}
+
+int state_auto_brightness(float lux, int current)
+{
+    const float share = fminf(1.0f, log10f(1.0f + fmaxf(0.0f, lux)) / 4.0f);
+    const float pct = 30.0f + (70.0f * share);
+    if (fabsf(pct - (float)current) < 4.0f) {
+        return current; /* a little less or more light: the screen stays */
+    }
+    const int b = (int)lroundf(pct / 5.0f) * 5;
+    return (b < 30) ? 30 : ((b > 100) ? 100 : b);
 }
 
 bool state_no_limit(float limit)

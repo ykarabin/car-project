@@ -1,0 +1,18 @@
+menu "Display unit sensors"
+
+    config DASH_BME280_ADDR
+        hex "BME280 I2C address"
+        range 0x76 0x77
+        default 0x76
+        help
+            0x76 with SDO to ground, 0x77 with SDO to 3.3 V.
+
+    config DASH_ENV_PERIOD_S
+        int "Seconds between BME280 readings"
+        range 10 60
+        default 30
+        help
+            Forced mode: the sensor measures once and sleeps, so it does not warm itself and read
+            high. Outdoor temperature changes slowly.
+
+endmenu

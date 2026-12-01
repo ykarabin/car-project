@@ -152,9 +152,22 @@ static int32_t kmh_to_halves(float kmh)
 }
 
 /* ---------------- Статус: faults, then what the display knows ---------------- */
-enum { FAULT_COMFORT, FAULT_CLOCK, FAULT_COUNT };
-enum { CELL_COMFORT, CELL_RADIO, CELL_LIGHT, CELL_CLOCK, CELL_CAR, CELL_FW, CELL_COUNT };
+enum { FAULT_COMFORT, FAULT_CLOCK, FAULT_SENSORS, FAULT_COUNT };
+enum {
+    CELL_COMFORT,
+    CELL_RADIO,
+    CELL_LIGHT,
+    CELL_CLOCK,
+    CELL_TEMP,
+    CELL_HUM,
+    CELL_PRESS,
+    CELL_LUX,
+    CELL_CAR,
+    CELL_FW,
+    CELL_COUNT
+};
 static lv_obj_t *fault_row[FAULT_COUNT];
+static lv_obj_t *fault_sub[FAULT_COUNT];
 static lv_obj_t *ok_row;
 static lv_obj_t *cells[CELL_COUNT];
 static lv_obj_t *cell_val[CELL_COUNT];
@@ -173,14 +186,16 @@ static void status_create(lv_obj_t *p)
     static const char *const FAULT[FAULT_COUNT][2] = {
         {"Модуль комфорту не відповідає", "радіо й підсвітка недоступні"},
         {"Час не встановлено", "живлення зникало: виставте в розділі Час"},
+        {"Датчик не відповідає", ""},
     };
-    static const char *const CELL[CELL_COUNT] = {"Модуль комфорту", "Радіо",     "Підсвітка",
-                                                 "Годинник",        "Дані авто", "Прошивка"};
+    static const char *const CELL[CELL_COUNT] = {
+        "Модуль комфорту", "Радіо", "Підсвітка",  "Годинник",  "Температура",
+        "Вологість",       "Тиск",  "Освітлення", "Дані авто", "Прошивка"};
     for (int i = 0; i < FAULT_COUNT; i++) {
         fault_row[i] = status_row(p, C_AMBER);
         (void)text_at(fault_row[i], &font_r18, C_AMBER, 18, 13, FAULT[i][0]);
-        lv_obj_t *s = text_right(fault_row[i], &font_r16, C_MUTED, MW - 380, 15, 360);
-        lv_label_set_text(s, FAULT[i][1]);
+        fault_sub[i] = text_right(fault_row[i], &font_r16, C_MUTED, MW - 380, 15, 360);
+        lv_label_set_text(fault_sub[i], FAULT[i][1]);
     }
     ok_row = status_row(p, C_GREEN);
     (void)text_at(ok_row, &font_i24, C_GREEN, 18, 13, I_CHECK);
@@ -215,13 +230,63 @@ static const char *light_txt(const comfort_view_t *v)
     return t;
 }
 
+/* a temperature with its sign: "+12,3°", "−4°" */
+static void temp_txt(char *b, size_t n, float c)
+{
+    char num[12];
+    fmt_num(num, sizeof num, fabsf(c), -1);
+    const char *sign = "";
+    if (c >= 0.05f) {
+        sign = "+";
+    } else if (c <= -0.05f) {
+        sign = "\xe2\x88\x92"; /* U+2212 minus */
+    } else {
+        /* zero has no sign */
+    }
+    (void)snprintf(b, n, "%s%s°", sign, num);
+}
+
+static void sensor_cells(void)
+{
+    char b[32];
+    if (S.outdoor_ok) {
+        temp_txt(b, sizeof b, S.outdoor);
+        ui_text_set(cell_val[CELL_TEMP], b);
+        (void)snprintf(b, sizeof b, "%d %%", (int)lroundf(S.humidity));
+        ui_text_set(cell_val[CELL_HUM], b);
+        (void)snprintf(b, sizeof b, "%d гПа", (int)lroundf(S.pressure));
+        ui_text_set(cell_val[CELL_PRESS], b);
+    } else {
+        ui_text_set(cell_val[CELL_TEMP], "—");
+        ui_text_set(cell_val[CELL_HUM], "—");
+        ui_text_set(cell_val[CELL_PRESS], "—");
+    }
+    if (S.lux_ok) {
+        char n[12];
+        fmt_num(n, sizeof n, S.lux, (S.lux < 10.0f) ? 1 : 0);
+        (void)snprintf(b, sizeof b, "%s лк", n);
+        ui_text_set(cell_val[CELL_LUX], b);
+    } else {
+        ui_text_set(cell_val[CELL_LUX], "—");
+    }
+    const char *which = "VEML7700: освітлення";
+    if (!S.outdoor_ok && !S.lux_ok) {
+        which = "BME280 і VEML7700";
+    } else if (!S.outdoor_ok) {
+        which = "BME280: температура, вологість, тиск";
+    } else {
+        /* only the light sensor is missing */
+    }
+    ui_text_set(fault_sub[FAULT_SENSORS], which);
+}
+
 static bool status_refresh(void)
 {
     static comfort_view_t v; /* the station list makes it too big for the stack */
     comfort_master_get(&v);
     rtc_time_t t;
     const bool clock_ok = rtc_now(&t);
-    const bool fault[FAULT_COUNT] = {!v.online, !clock_ok};
+    const bool fault[FAULT_COUNT] = {!v.online, !clock_ok, !S.outdoor_ok || !S.lux_ok};
     int y = 0;
     for (int i = 0; i < FAULT_COUNT; i++) {
         ui_show(fault_row[i], fault[i]);
@@ -254,7 +319,8 @@ static bool status_refresh(void)
     time_edit_build(&bt, __DATE__, __TIME__);
     (void)snprintf(b, sizeof b, "%02d.%02d.%04d", bt.day, bt.month, bt.year);
     ui_text_set(cell_val[CELL_FW], b);
-    return fault[FAULT_COMFORT] || fault[FAULT_CLOCK];
+    sensor_cells();
+    return fault[FAULT_COMFORT] || fault[FAULT_CLOCK] || fault[FAULT_SENSORS];
 }
 
 /* ---------------- Швидкість: three levels and reverse ---------------- */
@@ -502,16 +568,60 @@ static void time_create(lv_obj_t *p)
 
 /* ---------------- Екран: theme, brightness, PIN ---------------- */
 static lv_obj_t *theme_note;
+static lv_obj_t *bright_note;
 static lv_obj_t *bright_slider;
 static lv_obj_t *bright_val;
+static lv_obj_t *auto_box;
+static lv_obj_t *auto_tick;
 
+static const char *bright_how(void)
+{
+    const char *t = backlight_ok() ? "підсвітка екрана" : "затемненням зображення";
+    if (S.auto_bright) {
+        t = S.lux_ok ? "за датчиком світла" : "датчик світла не відповідає";
+    }
+    return t;
+}
+
+/* also once a second while open: the automatic brightness follows the light */
 static void screen_sync(void)
 {
     char b[12];
-    lv_label_set_text(theme_note, THEME_NAMES[S.theme]);
-    lv_slider_set_value(bright_slider, S.brightness / 5, LV_ANIM_OFF);
-    (void)snprintf(b, sizeof b, "%d%%", S.brightness);
-    lv_label_set_text(bright_val, b);
+    const bool automatic = ui_brightness_auto();
+    const int shown = automatic ? ui_brightness_shown() : S.brightness;
+    ui_text_set(theme_note, THEME_NAMES[S.theme]);
+    ui_text_set(bright_note, bright_how());
+    if (lv_slider_get_value(bright_slider) != (int32_t)(shown / 5)) {
+        lv_slider_set_value(bright_slider, shown / 5, LV_ANIM_OFF);
+    }
+    ui_enable(bright_slider, !automatic);
+    (void)snprintf(b, sizeof b, "%d%%", shown);
+    ui_text_set(bright_val, b);
+    ui_set_bg(auto_box, S.auto_bright ? C_RED : C_DIAL);
+    ui_set_color_cache(auto_box, S.auto_bright ? C_RED : C_LINE2, 0U, false);
+    ui_show(auto_tick, S.auto_bright);
+}
+
+static void auto_cb(lv_event_t *e)
+{
+    (void)e;
+    S.auto_bright = !S.auto_bright;
+    ui_apply_brightness();
+    screen_sync();
+}
+
+/* "☐ Авто": a box that turns red with a tick */
+static void auto_bright_create(lv_obj_t *c)
+{
+    lv_obj_t *b = button(c, &font_r20, "Авто", 240, 26, 112, 48, auto_cb, NULL);
+    lv_obj_set_style_bg_opa(b, LV_OPA_TRANSP, 0U);
+    lv_obj_set_style_border_width(b, 0, 0U);
+    lv_obj_align(lv_obj_get_child(b, 0), LV_ALIGN_LEFT_MID, 44, 0);
+    auto_box = rbox(b, 6, 11, 26, 26, 7, C_DIAL);
+    lv_obj_set_style_border_width(auto_box, 2, 0U);
+    lv_obj_set_style_border_color(auto_box, lv_color_hex(C_LINE2), 0U);
+    auto_tick = text(auto_box, &font_i24, C_TEXT, I_CHECK);
+    lv_obj_center(auto_tick);
 }
 
 static void bright_cb(lv_event_t *e)
@@ -542,9 +652,9 @@ static void screen_create(lv_obj_t *p)
 {
     lv_obj_t *c = card(p, 0, 100, "Тема приладів", "", &theme_note);
     (void)button(c, &font_r20, "Змінити", MW - 170, 22, 150, 56, theme_open_cb, NULL);
-    c = card(p, 112, 100, "Яскравість",
-             backlight_ok() ? "підсвітка екрана" : "затемненням зображення", NULL);
-    bright_slider = slider(c, 300, 44, MW - 420, 6, 20, bright_cb, NULL);
+    c = card(p, 112, 100, "Яскравість", "", &bright_note);
+    auto_bright_create(c);
+    bright_slider = slider(c, 370, 44, MW - 500, 6, 20, bright_cb, NULL);
     (void)lv_obj_add_event_cb(bright_slider, bright_cb, LV_EVENT_RELEASED, NULL);
     (void)lv_obj_add_event_cb(bright_slider, bright_cb, LV_EVENT_PRESS_LOST, NULL);
     bright_val = text_right(c, &font_r25, C_TEXT, MW - 110, 35, 90);
@@ -657,6 +767,9 @@ void settings_tick(void)
     }
     live_s = s;
     ui_show(nav_dot, status_refresh());
+    if (cur == SEC_SCREEN) {
+        screen_sync();
+    }
 }
 
 /* ---------------- demo scene picker ---------------- */

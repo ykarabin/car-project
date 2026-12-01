@@ -125,8 +125,36 @@ static void test_speed_follows_the_limit(void)
     assert(S.speed == 0.0f && !S.at_limit);
 }
 
+static void test_auto_brightness(void)
+{
+    assert(state_auto_brightness(0.0f, 100) == 30);     /* dark */
+    assert(state_auto_brightness(20000.0f, 30) == 100); /* daylight */
+    assert(state_auto_brightness(300.0f, 30) == 75);    /* a room */
+    assert(state_auto_brightness(300.0f, 73) == 73);    /* close enough: no step */
+    assert(state_auto_brightness(-5.0f, 50) == 30);
+    int last = 0;
+    for (float lux = 0.5f; lux < 50000.0f; lux *= 2.0f) { /* more light, never darker */
+        const int b = state_auto_brightness(lux, last);
+        assert(b >= last && b >= 30 && b <= 100 && (b % 5) == 0);
+        last = b;
+    }
+}
+
+static void test_auto_brightness_is_saved(void)
+{
+    fake_nvs_reset();
+    state_init();
+    assert(!S.auto_bright && !S.outdoor_ok && !S.lux_ok); /* no demo values for the sensors */
+    S.auto_bright = true;
+    assert(state_save_settings() == ESP_OK);
+    state_init();
+    assert(S.auto_bright);
+}
+
 int main(void)
 {
+    test_auto_brightness();
+    test_auto_brightness_is_saved();
     test_defaults();
     test_limits_keep_order_and_snap_to_max();
     test_top_speed();
