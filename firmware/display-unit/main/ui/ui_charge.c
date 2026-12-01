@@ -1,88 +1,9 @@
-/* "Car" page (photo, charge, motors, CAN rows) and the charging screen. */
+/* Charging screen: the car photo, charge, time to full. */
 #include <math.h>
 #include <stdio.h>
 
 #include "ui_priv.h"
 
-static lv_obj_t *batt_box, *batt_txt, *mot[2], *mot_t[2];
-static lv_obj_t *row_v[6], *odo;
-
-void car_create(lv_obj_t *p)
-{
-    /* the car is one opaque bitmap already flattened onto the screen colour: it is copied, not blended */
-    lv_obj_t *car = lv_image_create(p);
-    lv_image_set_src(car, &img_car);
-    lv_obj_set_pos(car, 62, 64);
-
-    batt_box = ui_box(p, 24, 256, 352, 66, 12, C_DIAL);
-    lv_obj_set_style_border_width(batt_box, 2, 0);
-    lv_obj_set_style_border_color(batt_box, lv_color_hex(C_GREEN), 0);
-    ui_text(p, &font_r20, C_MUTED, ALIGN_L, 44, 296, "Заряд");
-    batt_txt = ui_text(p, &font_s40, C_GREEN, ALIGN_R, 356, 302, "78%");
-
-    static const char *side[2] = {"Л", "П"};
-    for (int i = 0; i < 2; i++) {
-        const int x0 = 24 + 182 * i;
-        ui_box(p, x0, 334, 170, 96, 12, C_DIAL);
-        mot[i] = ui_box(p, x0 + 16, 366, 32, 32, -1, C_BG);
-        lv_obj_set_style_border_width(mot[i], 4, 0);
-        lv_obj_set_style_border_color(mot[i], lv_color_hex(C_TEXT), 0);
-        ui_text(p, &font_r16, C_MUTED, ALIGN_C, x0 + 32, 387, side[i]);
-        ui_text(p, &font_r16, C_MUTED, ALIGN_L, x0 + 60, 370, "Мотор");
-        mot_t[i] = ui_text(p, &font_s28, C_TEXT, ALIGN_L, x0 + 60, 400, "38°");
-    }
-
-    static const char *keys[6] = {"Акумулятор", "Мотор лівий", "Мотор правий", "Фари", "Пульт 2.4G", "CAN"};
-    for (int i = 0; i < 6; i++) {
-        ui_box(p, 400, 70 + 60 * i, 376, 52, 12, C_DIAL);
-        ui_text(p, &font_r20, C_MUTED, ALIGN_L, 420, 102 + 60 * i, keys[i]);
-        row_v[i] = ui_text(p, &font_r22, C_TEXT, ALIGN_R, 756, 103 + 60 * i, "");
-    }
-    odo = ui_text(p, &font_r16, C_DIM, ALIGN_L, 400, 452, "");
-}
-
-static uint32_t temp_color(float t) { return t >= 55 ? C_AMBER : C_TEXT; }
-
-void car_update(void)
-{
-    char b[96], n1[12], n2[12];
-    const uint32_t bc = S.battery < 20 ? C_AMBER : C_GREEN;
-    ui_set_color_cache(batt_box, bc, 0, false);
-    ui_set_color_cache(batt_txt, bc, 0, true);
-    snprintf(b, sizeof b, "%d%%", (int)lroundf(S.battery));
-    ui_text_set(batt_txt, b);
-
-    const float t[2] = {S.temp_l, S.temp_r};
-    for (int i = 0; i < 2; i++) {
-        ui_set_color_cache(mot[i], temp_color(t[i]), 0, false);
-        snprintf(b, sizeof b, "%d°", (int)lroundf(t[i]));
-        ui_text_set(mot_t[i], b);
-        ui_set_color_cache(mot_t[i], temp_color(t[i]), 0, true);
-    }
-
-    const float amps = S.speed > 0.1f ? 0.6f + S.speed * 0.55f : 0;
-    fmt_num(n1, sizeof n1, 21 + S.battery * 0.045f, 1);
-    snprintf(b, sizeof b, "%s В · 10 Ач", n1);
-    ui_text_set(row_v[0], b);
-    for (int i = 0; i < 2; i++) {
-        fmt_num(n2, sizeof n2, amps * (i ? 1.05f : 1), 1);
-        snprintf(b, sizeof b, "%d°C · %s А", (int)lroundf(t[i]), n2);
-        ui_text_set(row_v[1 + i], b);
-        ui_set_color_cache(row_v[1 + i], temp_color(t[i]), 0, true);
-    }
-    ui_text_set(row_v[3], S.lights ? "увімкнено" : "вимкнено");
-    ui_text_set(row_v[4], S.remote ? "керують батьки" : "не активний");
-    ui_set_color_cache(row_v[4], S.remote ? C_BLUE : C_TEXT, 0, true);
-    ui_text_set(row_v[5], S.can_lost ? "немає відповіді" : "3 вузли в мережі");
-    ui_set_color_cache(row_v[5], S.can_lost ? C_AMBER : C_GREEN, 0, true);
-
-    fmt_num(n1, sizeof n1, S.odo, 1);
-    fmt_num(n2, sizeof n2, S.trip, 2);
-    snprintf(b, sizeof b, "Пробіг: %s км · поїздка: %s км", n1, n2);
-    ui_text_set(odo, b);
-}
-
-/* ---------------- charging screen ---------------- */
 static lv_obj_t *ch_pct, *ch_state, *ch_bar, *ch_glow, *ch_eta, *ch_va;
 static lv_point_precise_t cable_pts[14];
 

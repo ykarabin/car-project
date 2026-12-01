@@ -40,6 +40,16 @@ config DASH_RGB_BOUNCE
         PSRAM the picture can flicker, shift sideways or tear. Tested on the 5B panel: without it the picture
         flickers and shifts sideways constantly. Keep it on.
 
+config DASH_BACKLIGHT_PWM_GPIO
+    int "Backlight PWM GPIO (wire to pad P16 \"PWM\"), -1: none"
+    range -1 48
+    default 6
+    help
+        The 5B (Rev1.2) dims its backlight through pad P16 "PWM" by the LCD connector: an RC filter into
+        the AP3032 feedback, inverted (no duty is full brightness). A wire from this GPIO to P16 gives real
+        dimming without flicker. GPIO6 is the RTC interrupt line, unused here (the RTC is polled and its
+        interrupts are kept off). With -1 the UI dims with a black veil over the picture.
+
 config DASH_DEMO_THEME_CYCLE
     bool "Autodemo cycles the gauge themes (profiling aid)"
     default n

@@ -134,7 +134,7 @@ void drive_ctx_build(drive_ctx_t *c)
     c->low = S.battery < 20;
     c->sleepy = S.battery < 10;
     c->speed = S.speed;
-    c->eff = state_effective_limit();
+    c->eff = state_scale_end();
     c->d_speed = S.speed;
     c->d_batt = S.battery;
     c->frac = lost || c->eff <= 0 ? 0 : fminf(1, c->d_speed / c->eff);

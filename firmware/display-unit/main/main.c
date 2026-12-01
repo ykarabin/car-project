@@ -10,6 +10,8 @@
 #include "esp_lv_adapter.h"
 #include "nvs_flash.h"
 #include "comfort_master.h"
+#include "backlight.h"
+#include "rtc.h"
 #include "ui.h"
 
 static const char *TAG = "app";
@@ -92,6 +94,8 @@ void app_main(void)
     esp_lcd_panel_handle_t panel = NULL;
     esp_lcd_touch_handle_t touch = NULL;
     ESP_ERROR_CHECK(board_init(tear, &panel, &touch));
+    rtc_start();   /* the system time, before the UI shows the clock */
+    backlight_start();
 
     esp_lv_adapter_config_t acfg = ESP_LV_ADAPTER_DEFAULT_CONFIG();
     acfg.task_stack_size = 16 * 1024;

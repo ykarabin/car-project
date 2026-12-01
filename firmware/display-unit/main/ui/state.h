@@ -9,6 +9,11 @@ typedef enum { GEAR_R, GEAR_N, GEAR_D } gear_t;
 typedef enum { TURN_OFF, TURN_LEFT, TURN_RIGHT, TURN_HAZARD } turn_t;
 typedef enum { ALERT_NONE, ALERT_LOWBAT, ALERT_OVERHEAT, ALERT_CAN } alert_t;
 
+#define LIMIT_NONE 1000.0f   /* a level that does not limit the speed */
+#define TOP_MIN 5.0f
+#define TOP_MAX 15.0f
+#define REV_MAX 6.0f
+
 typedef struct {
     /* inputs (CAN in the real car) */
     float pedal;          /* requested speed, km/h */
@@ -22,7 +27,9 @@ typedef struct {
     float temp_l, temp_r; /* motor temperature, C */
 
     /* settings (stored in NVS) */
-    float limits[3];      /* km/h per level */
+    float limits[3];      /* km/h per level; LIMIT_NONE above the top speed: "макс" */
+    float rev_limit;      /* km/h in reverse, never above the level's own */
+    float top_speed;      /* km/h the car really reaches: the end of the scale (Калібрування) */
     int wheel_cm;
     int brightness;       /* % */
     int theme;            /* gauge theme, see theme_t in ui_priv.h */
@@ -44,4 +51,5 @@ void state_init(void);
 void state_save_settings(void);
 /* advance the simulation by dt seconds; alerts and level changes come only from the demo scenes */
 void state_tick(float dt, bool running);
-float state_effective_limit(void);
+float state_effective_limit(void);   /* LIMIT_NONE when nothing limits */
+float state_scale_end(void);         /* where the speed scale ends: the limit, at most the top speed */

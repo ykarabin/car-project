@@ -13,6 +13,7 @@
 #define H 600
 
 int64_t sim_us;
+extern bool sim_rtc_known;
 static uint16_t fb[W * H];
 static int tx, ty;
 static bool tdown;
@@ -122,11 +123,10 @@ int main(int argc, char **argv)
     ui_scene(SCENE_OVERHEAT);  run_ms(400);  snap("10_overheat");
     ui_scene(SCENE_NO_CAN);  run_ms(400);  snap("11_no_can");
     tap(512, 438 + 32);         snap("11b_no_can_dismissed");
-    ui_scene(SCENE_CAR);  run_ms(800);  snap("12_car");
     ui_scene(SCENE_CHARGING); run_ms(800);  snap("13_charging");
 
     ui_scene(SCENE_DRIVE);  run_ms(1500);
-    drag(850, 300, 250, 320, 200); run_ms(300); snap("14_swipe_to_car");
+    drag(850, 300, 250, 320, 200); run_ms(300); snap("14_swipe_to_radio");
     drag(250, 300, 850, 320, 200); run_ms(300);
 
     tx = 80; ty = 50; tdown = true; run_ms(800); snap("15_hold_progress");
@@ -134,7 +134,20 @@ int main(int argc, char **argv)
     key('1'); key('1'); key('1'); key('1'); run_ms(100); snap("17_pin_wrong");
     run_ms(600);
     key('1'); key('2'); key('3'); key('4'); run_ms(300); snap("18_settings");
-    tap(760, 52); run_ms(300); snap("19_demo_scenes");
+    /* the sections on the left */
+    tap(140, 120 + 64 * 1); run_ms(300); snap("18a_speed");
+    tap(140, 120 + 64 * 2); run_ms(300); snap("18b_calib");
+    tap(140, 120 + 64 * 3); run_ms(300); snap("18c_time");
+    tap(140, 120 + 64 * 4); run_ms(300); snap("18d_screen");
+    tx = 874; ty = 262; tdown = true; run_ms(30);
+    for (int x = 874; x >= 740; x -= 10) { tx = x; run_ms(10); }
+    snap("18e_bright_dragging");   /* only the number follows the finger */
+    tdown = false; run_ms(150); snap("18f_bright_released");
+    tx = 740; ty = 262; tdown = true; run_ms(30);
+    for (int x = 740; x <= 900; x += 10) { tx = x; run_ms(10); }
+    tdown = false; run_ms(150);
+    tap(140, 120); run_ms(300);
+    tap(58, 566); run_ms(300); snap("19_demo_scenes");
     tap(35 + 60, 140 + 42 + 100); run_ms(2500); snap("20_scene_from_panel");
 
     /* always-visible DEMO button: from the drive page and in the middle of the splash */
@@ -197,6 +210,32 @@ int main(int argc, char **argv)
     tap(PX(640) + 80, PY(80) + 25); run_ms(300); snap("73_radio_scanning");
     tap(PX(640) + 80, PY(80) + 25); run_ms(300);
     tap(PX(24) + 30, PY(416) + 30); run_ms(300); snap("74_radio_muted");
-    drag(850, 300, 250, 320, 200); run_ms(400); snap("75_radio_to_car");
+    drag(850, 300, 250, 320, 200); run_ms(400); snap("75_radio_to_light");
+    tap(PX(392) + 100, PY(136 + 84) + 40); run_ms(300); snap("76_light_wave");
+    tap(PX(392) + 300, PY(136) + 40); run_ms(300); snap("77_light_rainbow");
+    tap(PX(392) + 100, PY(136) + 40); run_ms(300);
+    tap(PX(392 + 332 / 5 * 1) + 30, PY(312) + 30); run_ms(300); snap("78_light_red");
+    tap(PX(592) + 90, PY(80) + 25); run_ms(300); snap("79_light_feet");
+    tap(PX(392) + 200, PY(136) + 40); run_ms(300);
+    tap(PX(392) + 90, PY(80) + 25); tap(PX(392) + 300, PY(136) + 40); tap(PX(592) + 90, PY(80) + 25); run_ms(300);
+    tap(PX(392 + 332 / 5 * 4) + 30, PY(236 + 64) + 30); run_ms(300); snap("80_light_feet_own");
+    /* power and brightness act on the open tab's zone */
+    const int pow_x = PX(24) + 26, dim_x = PX(84) + 26, ctl_y = PY(408) + 26;
+    tap(pow_x, ctl_y); run_ms(300); snap("80a_light_feet_off");
+    tap(PX(392) + 90, PY(80) + 25); tap(pow_x, ctl_y); run_ms(300); snap("80b_light_cabin_off_feet_off");
+    tap(PX(592) + 90, PY(80) + 25); tap(pow_x, ctl_y); tap(dim_x, ctl_y); tap(dim_x, ctl_y); tap(dim_x, ctl_y); run_ms(300);
+    snap("80c_light_feet_only_dimmer");
+    tap(PX(392) + 90, PY(80) + 25); tap(pow_x, ctl_y); run_ms(300); snap("81_light_cabin_bright_feet_dim");
+    tap(pow_x, ctl_y); run_ms(300); snap("82_light_cabin_off");
+    drag(850, 300, 250, 320, 200); run_ms(400); snap("83_light_is_last");
+
+    /* the board lost power without an RTC battery: no time until a parent sets it */
+    drag(250, 300, 850, 320, 200); drag(250, 300, 850, 320, 200); run_ms(300);
+    sim_rtc_known = false; run_ms(100); snap("90_clock_unknown");
+    settings_open(SEC_STATUS); run_ms(1200); snap("91_status_clock_unknown");
+    tap(140, 120 + 64 * 3); run_ms(300); snap("91b_time_unknown");
+    tap(562, 165); tap(742, 311); tap(490, 428); run_ms(100); snap("92_time_edited");
+    tap(410, 514); run_ms(300); snap("93_time_saved");
+    N.modal = MODAL_NONE; ui_apply_layers(); run_ms(300); snap("94_clock_set");
     return 0;
 }

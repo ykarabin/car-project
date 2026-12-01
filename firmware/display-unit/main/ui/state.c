@@ -19,7 +19,9 @@ void state_init(void)
     S.lights = true;
     S.temp_l = 38;
     S.temp_r = 41;
-    S.limits[0] = 3; S.limits[1] = 5; S.limits[2] = 12;
+    S.limits[0] = 3; S.limits[1] = 5; S.limits[2] = LIMIT_NONE;
+    S.rev_limit = 3;
+    S.top_speed = 10;
     S.wheel_cm = 18;
     S.brightness = 100;
     strcpy(S.pin, "1234");
@@ -32,10 +34,15 @@ void state_init(void)
     nvs_handle_t h;
     if (nvs_open("dash", NVS_READONLY, &h) == ESP_OK) {
         uint32_t lim = 0;
-        if (nvs_get_u32(h, "limits", &lim) == ESP_OK) {   /* three half-km/h steps packed in bytes */
-            for (int i = 0; i < 3; i++) S.limits[i] = ((lim >> (8 * i)) & 0xFF) / 2.0f;
-        }
         uint8_t v;
+        if (nvs_get_u8(h, "top", &v) == ESP_OK) S.top_speed = clampf(v / 2.0f, TOP_MIN, TOP_MAX);
+        if (nvs_get_u8(h, "revlim", &v) == ESP_OK) S.rev_limit = clampf(v / 2.0f, 1, REV_MAX);
+        if (nvs_get_u32(h, "limits", &lim) == ESP_OK) {   /* three half-km/h steps packed in bytes, 0xFF: none */
+            for (int i = 0; i < 3; i++) {
+                const uint32_t b = (lim >> (8 * i)) & 0xFF;
+                S.limits[i] = b == 0xFF || b / 2.0f > S.top_speed ? LIMIT_NONE : clampf(b / 2.0f, 1, S.top_speed);
+            }
+        }
         if (nvs_get_u8(h, "wheel", &v) == ESP_OK) S.wheel_cm = v;
         if (nvs_get_u8(h, "bright", &v) == ESP_OK) S.brightness = v;
         if (nvs_get_u8(h, "theme", &v) == ESP_OK && v < 3) S.theme = v;   /* theme_t has three values */
@@ -50,8 +57,13 @@ void state_save_settings(void)
     nvs_handle_t h;
     if (nvs_open("dash", NVS_READWRITE, &h) != ESP_OK) return;
     uint32_t lim = 0;
-    for (int i = 0; i < 3; i++) lim |= ((uint32_t)lroundf(S.limits[i] * 2) & 0xFF) << (8 * i);
+    for (int i = 0; i < 3; i++) {
+        const uint32_t b = S.limits[i] >= LIMIT_NONE ? 0xFF : (uint32_t)lroundf(S.limits[i] * 2);
+        lim |= (b & 0xFF) << (8 * i);
+    }
     nvs_set_u32(h, "limits", lim);
+    nvs_set_u8(h, "top", (uint8_t)lroundf(S.top_speed * 2));
+    nvs_set_u8(h, "revlim", (uint8_t)lroundf(S.rev_limit * 2));
     nvs_set_u8(h, "wheel", (uint8_t)S.wheel_cm);
     nvs_set_u8(h, "bright", (uint8_t)S.brightness);
     nvs_set_u8(h, "theme", (uint8_t)S.theme);
@@ -62,8 +74,13 @@ void state_save_settings(void)
 
 float state_effective_limit(void)
 {
-    float lim = S.limits[S.level - 1];
-    return S.gear == GEAR_R ? fminf(lim, 3) : lim;
+    const float lim = S.limits[S.level - 1];
+    return S.gear == GEAR_R ? fminf(lim, S.rev_limit) : lim;
+}
+
+float state_scale_end(void)
+{
+    return fminf(state_effective_limit(), S.top_speed);
 }
 
 void state_tick(float dt, bool running)

@@ -39,6 +39,11 @@ void ui_text_move(lv_obj_t *label, halign_t align, int x, int y);
 lv_obj_t *ui_arc(lv_obj_t *parent, int cx, int cy, int r, int width, uint32_t color, bool rounded);
 void ui_arc_set_pct(lv_obj_t *arc, float pct);
 lv_obj_t *ui_button(lv_obj_t *parent, const lv_font_t *font, const char *txt, lv_event_cb_t cb, void *user);
+lv_obj_t *ui_button_at(lv_obj_t *parent, int x, int y, int w, int h, const lv_font_t *font, const char *txt, lv_event_cb_t cb,
+                       void *user);
+void ui_button_on(lv_obj_t *b, bool on);   /* red when on; only touches the style when it changes */
+void ui_enable(lv_obj_t *o, bool on);
+void ui_show(lv_obj_t *o, bool on);
 void ui_set_color_cache(lv_obj_t *obj, uint32_t color, lv_style_selector_t sel, bool text);
 void ui_pulse(lv_obj_t *obj, bool on, lv_style_selector_t part);
 void ui_set_bg(lv_obj_t *obj, uint32_t color);           /* only touches the style when the colour changes */
@@ -56,9 +61,9 @@ extern const char *const THEME_NAMES[THEME_COUNT];
 typedef struct {
     bool lost, low, sleepy;
     float d_speed, d_batt;   /* values to show */
-    float eff;               /* effective speed limit, km/h */
+    float eff;               /* where the scale ends: the effective limit, at most the top speed, km/h */
     float speed;             /* real speed, km/h */
-    float frac;              /* shown speed as a share of the scale; the scale ends at the effective limit */
+    float frac;              /* shown speed as a share of the scale, at most 1 */
     char range_txt[12];      /* "11,7" */
 } drive_ctx_t;
 
@@ -85,8 +90,8 @@ void char_update(char_ctl_t *c, const drive_ctx_t *ctx);
 /* screens */
 void radio_create(lv_obj_t *parent);
 void radio_update(void);
-void car_create(lv_obj_t *parent);
-void car_update(void);
+void light_create(lv_obj_t *parent);
+void light_update(void);
 void charge_create(lv_obj_t *parent);
 void charge_update(void);
 void splash_create(lv_obj_t *parent);
@@ -99,8 +104,9 @@ void toast(const char *txt);
 void pin_create(lv_obj_t *parent);
 void pin_open(void);
 void settings_create(lv_obj_t *parent);
-void settings_open(void);
-void settings_tick(void);
+typedef enum { SEC_STATUS, SEC_SPEED, SEC_CALIB, SEC_TIME, SEC_SCREEN, SEC_COUNT } set_sec_t;
+void settings_open(set_sec_t sec);
+void settings_tick(void);   /* refreshes the status once a second */
 void themes_create(lv_obj_t *parent);
 void themes_open(void);
 void demo_create(lv_obj_t *parent);
@@ -108,7 +114,7 @@ void demo_open(void);   /* remembers where it was opened from */
 
 /* navigation (ui.c) */
 typedef enum { SCR_SPLASH, SCR_MAIN } scr_t;
-typedef enum { PAGE_DRIVE, PAGE_RADIO, PAGE_CAR } page_t;   /* swipe order */
+typedef enum { PAGE_DRIVE, PAGE_RADIO, PAGE_LIGHT } page_t;   /* swipe order */
 typedef enum { MODAL_NONE, MODAL_PIN, MODAL_SETTINGS, MODAL_THEMES, MODAL_DEMO } modal_t;
 
 typedef struct {
@@ -116,7 +122,7 @@ typedef struct {
     page_t page;
     modal_t modal;
     alert_t alert;
-    lv_obj_t *l_splash, *l_theme[THEME_COUNT], *l_chrome, *l_radio, *l_car, *l_charge, *l_level, *l_alert, *l_pin, *l_settings, *l_themes, *l_demo;
+    lv_obj_t *l_splash, *l_theme[THEME_COUNT], *l_chrome, *l_radio, *l_light, *l_charge, *l_level, *l_alert, *l_pin, *l_settings, *l_themes, *l_demo;
     lv_obj_t *hold, *dim, *dev_btn;
 } ui_nav_t;
 
@@ -131,7 +137,7 @@ void ui_set_theme(int theme, bool save);   /* wraps around; save = remember the 
 void ui_set_brightness(int pct);
 typedef enum {
     SCENE_SPLASH, SCENE_DRIVE, SCENE_LIMIT, SCENE_REVERSE, SCENE_LEVEL, SCENE_LOWBAT, SCENE_OVERHEAT,
-    SCENE_NO_CAN, SCENE_CAR, SCENE_CHARGING, SCENE_TURN_LEFT, SCENE_TURN_RIGHT, SCENE_HAZARD, SCENE_FAULT,
+    SCENE_NO_CAN, SCENE_LIGHT, SCENE_CHARGING, SCENE_TURN_LEFT, SCENE_TURN_RIGHT, SCENE_HAZARD, SCENE_FAULT,
     SCENE_ALL_ICONS, SCENE_COUNT
 } scene_t;
 void ui_scene(scene_t scene);

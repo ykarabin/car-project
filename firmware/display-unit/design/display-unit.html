@@ -99,28 +99,101 @@ pre.map{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#c9ccd3;ba
 .pin-pad{display:grid;grid-template-columns:repeat(3,108px);gap:12px;justify-content:end}
 .pin-pad button{height:88px;font-size:32px;font-weight:500}
 .pin-pad button:disabled{opacity:.35}
-#settings{padding:22px 28px}
+/* settings: sections on the left, the chosen one on the right */
+#settings{display:grid;grid-template-columns:224px 1fr}
+.set-nav{background:var(--dial);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:2px}
+.set-nav .set-title{font-size:22px;padding:0 12px 10px}
+.set-item{font:inherit;font-size:17px;color:var(--muted);background:none;border:0;border-radius:12px;height:48px;display:flex;align-items:center;gap:14px;padding:0 14px;cursor:pointer;text-align:left;position:relative}
+.set-item svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.set-item[aria-current="true"]{background:var(--track);color:var(--text)}
+.set-item[aria-current="true"]::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--red)}
+.set-dot{margin-left:auto;width:10px;height:10px;border-radius:50%;background:var(--amber);display:none}
+.set-main{padding:22px 24px 18px;min-width:0}
 .set-head{display:flex;justify-content:space-between;align-items:center}
-.set-title{font-size:26px;font-weight:600}
+.set-title,.set-h{font-size:24px;font-weight:600}
 .set-head .scr-btn{padding:12px 22px;font-size:17px}
 .set-sub{font-size:13px;color:var(--muted);margin:16px 0 6px}
-.set-row{display:grid;grid-template-columns:52px 120px 1fr 120px;align-items:center;gap:14px;height:62px}
+.set-pane{display:none;margin-top:14px}
+.set-pane.on{display:block}
+.set-name{font-size:17px}
+.set-note{font-size:12px;color:var(--muted);margin-top:3px}
+.set-val{font-size:19px;text-align:right;font-weight:500}
+.set-foot{font-size:12px;color:var(--muted);margin-top:12px}
+.set-row{display:grid;grid-template-columns:52px 110px 1fr 112px;align-items:center;gap:14px;height:64px}
 .set-row svg{width:52px;height:44px}
-.set-name{font-size:18px}
-.set-val{font-size:20px;text-align:right;font-weight:500}
-.set-row input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent}
-.set-row input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--track) var(--p,50%))}
-.set-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--text);margin-top:-11px}
-.set-row input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--track)}
-.set-row input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--red)}
-.set-row input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--text);border:0}
-.set-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
-.set-card{background:var(--dial);border-radius:14px;padding:12px 16px;height:96px;display:flex;flex-direction:column;justify-content:space-between}
-.set-card .k{font-size:13px;color:var(--muted)}
-.set-card .v{display:flex;align-items:center;justify-content:space-between;font-size:22px}
-.set-card .v .scr-btn{width:46px;height:46px;font-size:24px;padding:0}
-.set-card input[type=range]{accent-color:var(--red)}
-.set-foot{text-align:center;font-size:13px;color:var(--muted);margin-top:10px}
+.set-slide{display:grid;grid-template-columns:170px 1fr 64px;align-items:center;gap:14px;min-height:58px}
+.rng:disabled{opacity:.35}
+/* the speed sliders: past 10 km/h the track turns amber, the car's top speed */
+.rng.spd::-webkit-slider-runnable-track{background:var(--trk)}
+.rng.spd::-moz-range-track{background:var(--trk)}
+.rng.spd::-moz-range-progress{background:transparent}
+.chk{font:inherit;font-size:16px;color:var(--text);background:none;border:0;display:flex;align-items:center;gap:10px;height:48px;cursor:pointer;padding:0}
+.chk .box{width:26px;height:26px;border-radius:7px;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}
+.chk[aria-checked="true"] .box{background:var(--red);border-color:var(--red)}
+.br-row{display:grid;grid-template-columns:110px 96px 1fr 56px;align-items:center;gap:12px;min-height:52px}
+.tg{width:64px;height:38px;border-radius:19px;background:var(--track);border:1px solid var(--line2);position:relative;cursor:pointer;flex:none;padding:0}
+.tg::after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:var(--muted);transition:left .2s}
+.tg[aria-checked="true"]{background:var(--red);border-color:var(--red)}
+.tg[aria-checked="true"]::after{left:30px;background:#fff}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+.rng::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,50%),var(--track) var(--p,50%))}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--text);margin-top:-11px}
+.rng::-moz-range-track{height:10px;border-radius:5px;background:var(--track)}
+.rng::-moz-range-progress{height:10px;border-radius:5px;background:var(--red)}
+.rng::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--text);border:0}
+.set-card{background:var(--dial);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.set-card .set-slide{min-height:52px}
+.set-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.set-act{height:48px;padding:0 18px;font-size:15px}
+.stepper{display:flex;align-items:center;gap:12px;font-size:20px}
+.stepper .scr-btn{width:48px;height:48px;font-size:24px;padding:0}
+.stepper b{min-width:100px;text-align:center;font-weight:500}
+/* status */
+.st-faults{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.st-fault,.st-ok{height:40px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--dial);border-left:4px solid var(--amber)}
+.st-fault b{font-size:15px;font-weight:600;color:var(--amber)}
+.st-fault span{font-size:13px;color:var(--muted);margin-left:auto}
+.st-ok{border-left-color:var(--green);font-size:16px}
+.st-ok i{color:var(--green);font-style:normal;font-size:18px}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st-cell{height:40px;border-radius:12px;background:var(--dial);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px;color:var(--muted)}
+.st-cell b{font-size:15px;font-weight:500;color:var(--text)}
+/* statistics */
+.sx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sx-card{height:110px;border-radius:14px;background:var(--dial);padding:10px 12px 10px 14px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;column-gap:8px}
+.sx-card .k{font-size:13px;color:var(--muted)}
+.sx-card .v{font-size:26px;font-weight:600;align-self:center;font-variant-numeric:tabular-nums}
+.sx-card .n{font-size:12px;color:var(--muted);grid-column:1/-1}
+.sx-card .scr-btn{grid-row:1/3;grid-column:2;align-self:start;height:44px;padding:0 12px;font-size:14px}
+.sx-card .scr-btn.sure{border-color:var(--amber);color:var(--amber)}
+.sx-card .with{font-size:12px;color:var(--dim);grid-row:1/3;grid-column:2;align-self:start;padding-top:2px}
+/* battery */
+.bm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.bm-cell{height:58px;border-radius:12px;background:var(--dial);padding:8px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.bm-cell span{font-size:12px;color:var(--muted)}
+.bm-cell b{font-size:19px;font-weight:500}
+/* steering calibration */
+.steer{position:relative;height:30px;margin:10px 6px 4px}
+.steer .tr{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:var(--track)}
+.steer .rg{position:absolute;top:13px;height:4px;border-radius:2px;background:var(--line2)}
+.steer i{position:absolute;top:5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--text)}
+.steer i.c{background:var(--green)}
+.steer i.now{background:var(--red);width:6px;margin-left:-3px;top:2px;height:26px}
+.steer-vals{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.steer-step{font-size:15px;color:var(--amber);margin-top:6px;min-height:20px}
+/* time */
+.tm-big{display:flex;align-items:center;gap:18px;margin:4px 0 14px}
+.tm-col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tm-col .scr-btn{width:96px;height:48px;font-size:24px}
+.tm-v{font-size:56px;font-weight:600;line-height:64px;font-variant-numeric:tabular-nums}
+.tm-colon{font-size:48px;font-weight:600;padding-bottom:6px}
+.tm-date{display:flex;gap:10px}
+.tm-date .set-card{flex:1;margin:0;padding:8px 10px}
+.tm-date .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.tm-date .stepper{gap:6px;font-size:18px}
+.tm-date .stepper .scr-btn{width:44px;height:44px;font-size:22px}
+.tm-date .stepper b{min-width:0;flex:1}
+.tm-foot{display:flex;align-items:center;gap:16px;margin-top:14px}
 #alertOv{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .al-ring{width:150px;height:150px;border-radius:50%;border:5px solid var(--amber);display:flex;align-items:center;justify-content:center}
 .al-title{font-size:40px;font-weight:600;margin-top:24px}
@@ -134,6 +207,7 @@ pre.map{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#c9ccd3;ba
 .toast.on{opacity:1}
 .set-actions{display:flex;gap:10px}
 #themes{background:var(--bg);padding:22px 28px}
+#themes .set-title{font-size:26px}
 .th-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
 .th-card{font:inherit;color:var(--text);background:var(--dial);border:2px solid var(--line);border-radius:16px;padding:10px;text-align:left;cursor:pointer;display:block}
 .th-card:active{background:var(--track)}
@@ -176,6 +250,21 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
 .rd-seg{position:absolute;bottom:0;width:14px;border-radius:4px;background:var(--track);cursor:pointer}
 .rd-seg.on{background:var(--text)}
 .rd-seg.mut.on{background:var(--dim)}
+
+/* ---------- light page: 800x480 design px, the top bar stays on top; everything static (no animation on the display) ---------- */
+#light{background:var(--bg)}
+#light .a{position:absolute}
+.lt-fx{position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:0 16px;font:inherit;font-size:17px;font-weight:500;color:var(--text);background:var(--dial);border:2px solid var(--line);border-radius:14px;cursor:pointer}
+.lt-fx.on{border-color:var(--red)}
+.lt-fx .pv{width:150px;height:12px;border-radius:6px}
+.lt-sw{position:absolute;width:52px;height:52px;border-radius:50%;border:3px solid var(--bg);outline:2px solid transparent;cursor:pointer;padding:0}
+.lt-sw.on{outline-color:var(--text)}
+.lt-sw.dis{opacity:.25;pointer-events:none}
+.lt-sync{position:absolute;display:flex;align-items:center;gap:14px;padding:0 18px;font:inherit;font-size:18px;font-weight:500;color:var(--text);background:var(--dial);border:2px solid var(--line);border-radius:14px;cursor:pointer}
+.lt-sync.on{border-color:var(--red)}
+.lt-sync .box{width:26px;height:26px;border-radius:7px;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:18px}
+.lt-sync.on .box{background:var(--red);border-color:var(--red)}
+.cabin-sim{display:block;width:100%;max-width:560px;margin:0 auto;background:radial-gradient(ellipse at 50% 40%,#16181c,#050506 70%);border-radius:14px}
 </style>
 </head>
 <body>
@@ -297,6 +386,9 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
         <!-- RADIO page (under the top bar) -->
         <div class="layer" id="radio"></div>
 
+        <!-- LIGHT page: ambient light of the cabin and the footwells (under the top bar) -->
+        <div class="layer" id="light"></div>
+
         <!-- status chrome shared by all themes: clock, today's trip, turn signals, warning telltales -->
         <div class="layer" id="chrome">
           <svg viewBox="0 0 800 480" role="img" aria-label="Годинник, пробіг за сьогодні, покажчики поворотів і контрольні лампи">
@@ -338,46 +430,7 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
           </svg>
         </div>
 
-        <!-- 3. CAR -->
-        <div class="layer" id="carScr">
-          <svg viewBox="0 0 800 480" role="img" aria-label="Стан авто: фото збоку, заряд і мотори">
-            <text class="clk" x="24" y="40" font-size="18" fill="#f2f2f2">14:32</text>
-            <image href="assets/car-34.png" x="44" y="54" width="312" height="183"/>
-
-            <rect id="topBattBox" x="24" y="256" width="352" height="66" rx="12" fill="#14161a" stroke="#3fb950" stroke-width="2"/>
-            <text x="44" y="296" font-size="16" fill="#8a8f98">Заряд</text>
-            <text id="topBatt" x="356" y="302" text-anchor="end" font-size="32" font-weight="600" fill="#3fb950">78%</text>
-
-            <rect x="24" y="334" width="170" height="96" rx="12" fill="#14161a"/>
-            <circle id="motL" cx="56" cy="382" r="16" fill="#0b0c0e" stroke="#f2f2f2" stroke-width="3"/>
-            <text x="56" y="387" text-anchor="middle" font-size="13" font-weight="600" fill="#8a8f98">Л</text>
-            <text x="84" y="370" font-size="13" fill="#8a8f98">Мотор</text>
-            <text id="tL" x="84" y="398" font-size="22" font-weight="600" fill="#f2f2f2">38°</text>
-            <rect x="206" y="334" width="170" height="96" rx="12" fill="#14161a"/>
-            <circle id="motR" cx="238" cy="382" r="16" fill="#0b0c0e" stroke="#f2f2f2" stroke-width="3"/>
-            <text x="238" y="387" text-anchor="middle" font-size="13" font-weight="600" fill="#8a8f98">П</text>
-            <text x="266" y="370" font-size="13" fill="#8a8f98">Мотор</text>
-            <text id="tR" x="266" y="398" font-size="22" font-weight="600" fill="#f2f2f2">41°</text>
-
-            <g font-size="16">
-              <rect x="400" y="70" width="376" height="52" rx="12" fill="#14161a"/>
-              <text x="420" y="102" fill="#8a8f98">Акумулятор</text><text id="rBatt" x="756" y="102" text-anchor="end" font-size="18" fill="#f2f2f2">24,5 В · 10 Ач</text>
-              <rect x="400" y="130" width="376" height="52" rx="12" fill="#14161a"/>
-              <text x="420" y="162" fill="#8a8f98">Мотор лівий</text><text id="rML" x="756" y="162" text-anchor="end" font-size="18" fill="#f2f2f2">38°C · 4,1 А</text>
-              <rect x="400" y="190" width="376" height="52" rx="12" fill="#14161a"/>
-              <text x="420" y="222" fill="#8a8f98">Мотор правий</text><text id="rMR" x="756" y="222" text-anchor="end" font-size="18" fill="#f2f2f2">41°C · 4,3 А</text>
-              <rect x="400" y="250" width="376" height="52" rx="12" fill="#14161a"/>
-              <text x="420" y="282" fill="#8a8f98">Фари</text><text id="rLights" x="756" y="282" text-anchor="end" font-size="18" fill="#f2f2f2">увімкнено</text>
-              <rect x="400" y="310" width="376" height="52" rx="12" fill="#14161a"/>
-              <text x="420" y="342" fill="#8a8f98">Пульт 2.4G</text><text id="rRemote" x="756" y="342" text-anchor="end" font-size="18" fill="#f2f2f2">не активний</text>
-              <rect x="400" y="370" width="376" height="52" rx="12" fill="#14161a"/>
-              <text x="420" y="402" fill="#8a8f98">CAN</text><text id="rCan" x="756" y="402" text-anchor="end" font-size="18" fill="#3fb950">3 вузли в мережі</text>
-              <text x="400" y="452" fill="#6b7079" font-size="13">Пробіг: <tspan id="rOdo">42,0</tspan> км · поїздка: <tspan id="rTrip">0,0</tspan> км</text>
-            </g>
-          </svg>
-        </div>
-
-        <!-- 4. CHARGE -->
+        <!-- 3. CHARGE -->
         <div class="layer" id="charge">
           <svg viewBox="0 0 800 480" role="img" aria-label="Зарядка">
             <image href="assets/car-34.png" x="230" y="34" width="330" height="193"/>
@@ -433,19 +486,107 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
           </div>
         </div>
 
-        <!-- SETTINGS -->
+        <!-- SETTINGS: sections on the left, the chosen one on the right; only «Закрити» leaves -->
         <div class="layer" id="settings">
-          <div class="set-head"><div class="set-title">Налаштування</div><div class="set-actions"><button class="scr-btn" id="setTheme">Тема</button><button class="scr-btn" id="setClose">Закрити</button></div></div>
-          <div class="set-sub">Обмеження швидкості для рівнів</div>
-          <div class="set-row"><svg viewBox="0 0 130 110" aria-hidden="true"><use href="#turtle"/></svg><div class="set-name">Черепаха</div><input type="range" min="1" max="12" step="0.5" id="lim1" aria-label="Ліміт рівня 1"><div class="set-val" id="lim1v"></div></div>
-          <div class="set-row"><svg viewBox="0 0 130 110" aria-hidden="true"><use href="#hare"/></svg><div class="set-name">Зайчик</div><input type="range" min="1" max="12" step="0.5" id="lim2" aria-label="Ліміт рівня 2"><div class="set-val" id="lim2v"></div></div>
-          <div class="set-row"><svg viewBox="0 0 130 110" aria-hidden="true"><use href="#cheetah"/></svg><div class="set-name">Гепард</div><input type="range" min="1" max="12" step="0.5" id="lim3" aria-label="Ліміт рівня 3"><div class="set-val" id="lim3v"></div></div>
-          <div class="set-cards">
-            <div class="set-card"><div class="k">Діаметр колеса</div><div class="v"><button class="scr-btn" id="whMinus" aria-label="Менше">−</button><span id="whVal">18 см</span><button class="scr-btn" id="whPlus" aria-label="Більше">+</button></div></div>
-            <div class="set-card"><div class="k">Яскравість · <span id="brVal">100%</span></div><input type="range" min="30" max="100" step="5" id="bright" aria-label="Яскравість"></div>
-            <div class="set-card"><div class="k">Безпека</div><div class="v"><span>PIN-код</span><button class="scr-btn" id="pinChange" style="width:auto;padding:0 14px;font-size:15px">Змінити</button></div></div>
+          <nav class="set-nav" id="setNav" aria-label="Розділи налаштувань">
+            <div class="set-title">Налаштування</div>
+            <button class="set-item" data-s="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Статус<i class="set-dot" id="navDot"></i></button>
+            <button class="set-item" data-s="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg>Статистика</button>
+            <button class="set-item" data-s="speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg>Швидкість</button>
+            <button class="set-item" data-s="remote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13v8"/><circle cx="12" cy="11" r="2"/><path d="M8 7a5.5 5.5 0 0 0 0 8M16 7a5.5 5.5 0 0 1 0 8M5 4.5a9.5 9.5 0 0 0 0 13M19 4.5a9.5 9.5 0 0 1 0 13"/></svg>Керування</button>
+            <button class="set-item" data-s="battery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M7 10v4M11 10v4"/></svg>Акумулятор</button>
+            <button class="set-item" data-s="calib"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M3.6 10.5l6-.5M20.4 10.5l-6-.5M12 14.5v6"/></svg>Калібрування</button>
+            <button class="set-item" data-s="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Час</button>
+            <button class="set-item" data-s="screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20h6"/></svg>Екран</button>
+          </nav>
+          <div class="set-main">
+            <div class="set-head"><div class="set-h" id="setH">Статус</div><button class="scr-btn" id="setClose">Закрити</button></div>
+
+            <div class="set-pane" data-p="status">
+              <div class="st-faults" id="stFaults"></div>
+              <div class="st-grid">
+                <div class="st-cell">Акумулятор<b id="stBatt"></b></div><div class="st-cell">CAN<b id="stCan"></b></div>
+                <div class="st-cell">Фари<b id="stLights"></b></div><div class="st-cell">Керування<b id="stRemote"></b></div>
+                <div class="st-cell">Температура<b id="stTemp"></b></div><div class="st-cell">Вологість<b id="stHum"></b></div>
+                <div class="st-cell">Тиск<b id="stPress"></b></div><div class="st-cell">Освітлення<b id="stLux"></b></div>
+                <div class="st-cell">Пробіг<b id="stOdo"></b></div><div class="st-cell">Поїздка<b id="stTrip"></b></div>
+              </div>
+            </div>
+
+            <div class="set-pane" data-p="stats">
+              <div class="sx-grid">
+                <div class="sx-card"><div class="k">Найбільша швидкість</div><button class="scr-btn" data-rs="top">Скинути</button><div class="v" id="sxTop"></div><div class="n">зафіксована з останнього скидання</div></div>
+                <div class="sx-card"><div class="k">Пробіг</div><button class="scr-btn" data-rs="odo">Скинути</button><div class="v" id="sxOdo"></div><div class="n" id="sxOdoN"></div></div>
+                <div class="sx-card"><div class="k">Поїздка</div><button class="scr-btn" data-rs="trip">Скинути</button><div class="v" id="sxTrip"></div><div class="n" id="sxTripN"></div></div>
+                <div class="sx-card"><div class="k">Витрата в поїздці</div><div class="with">з поїздкою</div><div class="v" id="sxUse"></div><div class="n" id="sxUseN"></div></div>
+                <div class="sx-card"><div class="k">Пік струму</div><button class="scr-btn" data-rs="peak">Скинути</button><div class="v" id="sxPeak"></div><div class="n" id="sxPeakN"></div></div>
+                <div class="sx-card"><div class="k">На повному заряді</div><div class="with">оцінка</div><div class="v" id="sxRange"></div><div class="n" id="sxRangeN"></div></div>
+              </div>
+            </div>
+
+            <div class="set-pane" data-p="speed">
+              <div class="set-sub">Найбільша швидкість на кожному рівні. Жовта зона в кінці — «макс»: рівень не обмежує швидкість.</div>
+              <div class="set-row"><svg viewBox="0 0 130 110" aria-hidden="true"><use href="#turtle"/></svg><div class="set-name">Черепаха</div><input class="rng spd" type="range" min="1" max="11" step="0.5" id="lim1" aria-label="Ліміт рівня 1"><div class="set-val" id="lim1v"></div></div>
+              <div class="set-row"><svg viewBox="0 0 130 110" aria-hidden="true"><use href="#hare"/></svg><div class="set-name">Зайчик</div><input class="rng spd" type="range" min="1" max="11" step="0.5" id="lim2" aria-label="Ліміт рівня 2"><div class="set-val" id="lim2v"></div></div>
+              <div class="set-row"><svg viewBox="0 0 130 110" aria-hidden="true"><use href="#cheetah"/></svg><div class="set-name">Гепард</div><input class="rng spd" type="range" min="1" max="11" step="0.5" id="lim3" aria-label="Ліміт рівня 3"><div class="set-val" id="lim3v"></div></div>
+              <div class="set-row"><svg viewBox="0 0 130 110" aria-hidden="true"><circle cx="65" cy="55" r="36" fill="none" stroke="#3a3d45" stroke-width="6"/><text x="65" y="71" text-anchor="middle" font-size="46" font-weight="600" fill="#f2f2f2">R</text></svg><div class="set-name">Задній хід</div><input class="rng" type="range" min="1" max="6" step="0.5" id="revLim" aria-label="Ліміт заднього ходу"><div class="set-val" id="revLimV"></div></div>
+              <div class="set-foot">Вищий рівень не буває повільнішим за нижчий. Задній хід — не швидше за свій ліміт і за активний рівень.</div>
+            </div>
+
+            <div class="set-pane" data-p="remote">
+              <div class="set-card"><div class="set-top"><div><div class="set-name">ELRS-приймач</div><div class="set-note">пульт батьків, 2,4 ГГц</div></div><button class="tg" role="switch" data-rc="rcElrs" aria-label="ELRS-приймач"></button></div></div>
+              <div class="set-card"><div class="set-top"><div><div class="set-name">PWM-приймач</div><div class="set-note">звичайний RC-приймач</div></div><button class="tg" role="switch" data-rc="rcPwm" aria-label="PWM-приймач"></button></div></div>
+              <div class="set-card"><div class="set-top"><div><div class="set-name">Телефон по Wi-Fi</div><div class="set-note" id="wifiNote"></div></div><button class="tg" role="switch" data-rc="rcWifi" aria-label="Керування з телефону"></button></div></div>
+              <div class="set-foot">Вимкнений канал не може керувати авто.</div>
+            </div>
+
+            <div class="set-pane" data-p="battery">
+              <div class="bm-grid">
+                <div class="bm-cell"><span>Заряд акумулятора</span><b id="bmReal"></b></div>
+                <div class="bm-cell"><span>Напруга</span><b id="bmV"></b></div>
+                <div class="bm-cell"><span>Струм</span><b id="bmA"></b></div>
+                <div class="bm-cell"><span>Температура</span><b id="bmT"></b></div>
+                <div class="bm-cell"><span>Елементи, мін…макс</span><b id="bmCell"></b></div>
+                <div class="bm-cell"><span>Цикли заряду</span><b id="bmCyc">48</b></div>
+              </div>
+              <div class="set-slide"><div><div class="set-name">Еко-режим</div><div class="set-note">вимикає підсвітку</div></div><input class="rng" type="range" min="10" max="50" step="5" id="ecoAt" aria-label="Рівень еко-режиму"><div class="set-val" id="ecoAtV"></div></div>
+              <div class="set-slide"><div><div class="set-name">Пора додому</div><div class="set-note">попередження на екрані</div></div><input class="rng" type="range" min="5" max="40" step="5" id="retAt" aria-label="Попередження про заряд"><div class="set-val" id="retAtV"></div></div>
+              <div class="set-slide"><div><div class="set-name">Межа заряду</div><div class="set-note" id="capNote"></div></div><input class="rng" type="range" min="70" max="100" step="5" id="capAt" aria-label="Межа заряду"><div class="set-val" id="capAtV"></div></div>
+              <div class="set-foot">Дані з BMS. Акумулятор, що не стоїть на 100% і не сідає в нуль, служить довше.</div>
+            </div>
+
+            <div class="set-pane" data-p="calib">
+              <div class="set-card"><div class="set-top"><div><div class="set-name">Діаметр колеса</div><div class="set-note">для швидкості й пробігу</div></div>
+                <div class="stepper"><button class="scr-btn" id="whMinus" aria-label="Менше">−</button><b id="whVal">18 см</b><button class="scr-btn" id="whPlus" aria-label="Більше">+</button></div></div></div>
+              <div class="set-card"><div class="set-top"><div><div class="set-name">Найбільша швидкість</div><div class="set-note" id="topNote"></div></div>
+                <div class="stepper"><button class="scr-btn" id="topMinus" aria-label="Менше">−</button><b id="topVal"></b><button class="scr-btn" id="topPlus" aria-label="Більше">+</button></div></div></div>
+              <div class="set-card"><div class="set-top"><div><div class="set-name">Кермо</div><div class="set-note">крайні положення й центр датчика</div></div><div class="set-actions" id="stBtns"></div></div>
+                <div class="steer" id="steer"><div class="tr"></div><div class="rg" id="stRg"></div><i id="stL"></i><i class="c" id="stC"></i><i id="stR"></i><i class="now" id="stNow"></i></div>
+                <div class="steer-vals"><span id="stLv"></span><span id="stCv"></span><span id="stRv"></span></div>
+                <div class="steer-step" id="stStep"></div></div>
+              <div class="set-foot">Калібрування — лише на стоянці: колеса мають вільно повертатись.</div>
+            </div>
+
+            <div class="set-pane" data-p="time">
+              <div class="tm-big">
+                <div class="tm-col"><button class="scr-btn" data-tm="h" data-d="1" aria-label="Година більше">+</button><div class="tm-v" id="tmH"></div><button class="scr-btn" data-tm="h" data-d="-1" aria-label="Година менше">−</button></div>
+                <div class="tm-colon">:</div>
+                <div class="tm-col"><button class="scr-btn" data-tm="m" data-d="1" aria-label="Хвилина більше">+</button><div class="tm-v" id="tmM"></div><button class="scr-btn" data-tm="m" data-d="-1" aria-label="Хвилина менше">−</button></div>
+              </div>
+              <div class="tm-date">
+                <div class="set-card"><div class="k">День</div><div class="stepper"><button class="scr-btn" data-tm="d" data-d="-1" aria-label="День менше">−</button><b id="tmD"></b><button class="scr-btn" data-tm="d" data-d="1" aria-label="День більше">+</button></div></div>
+                <div class="set-card"><div class="k">Місяць</div><div class="stepper"><button class="scr-btn" data-tm="mo" data-d="-1" aria-label="Місяць менше">−</button><b id="tmMo"></b><button class="scr-btn" data-tm="mo" data-d="1" aria-label="Місяць більше">+</button></div></div>
+                <div class="set-card"><div class="k">Рік</div><div class="stepper"><button class="scr-btn" data-tm="y" data-d="-1" aria-label="Рік менше">−</button><b id="tmY"></b><button class="scr-btn" data-tm="y" data-d="1" aria-label="Рік більше">+</button></div></div>
+              </div>
+              <div class="tm-foot"><button class="scr-btn set-act" id="tmSave">Зберегти</button><span class="set-note">Годинник на платі тримає час і без живлення.</span></div>
+            </div>
+
+            <div class="set-pane" data-p="screen">
+              <div class="set-card"><div class="set-top"><div><div class="set-name">Тема приладів</div><div class="set-note" id="thName"></div></div><button class="scr-btn set-act" id="setTheme">Змінити</button></div></div>
+              <div class="set-card"><div class="br-row"><div class="set-name">Яскравість</div><button class="chk" role="checkbox" id="brAuto"><span class="box"></span>Авто</button><input class="rng" type="range" min="30" max="100" step="5" id="bright" aria-label="Яскравість"><div class="set-val" id="brVal"></div></div></div>
+              <div class="set-card"><div class="set-top"><div><div class="set-name">PIN-код</div><div class="set-note">вхід у налаштування</div></div><button class="scr-btn set-act" id="pinChange">Змінити</button></div></div>
+            </div>
           </div>
-          <div class="set-foot" id="setFoot">Автовихід через 30 с без дотиків</div>
         </div>
 
         <!-- THEME PICKER -->
@@ -453,7 +594,6 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
           <div class="set-head"><div class="set-title">Тема приладів</div><button class="scr-btn" id="thBack">Назад</button></div>
           <div class="set-sub">Вигляд головного екрана. Усі теми однаково легкі для рендера на ESP32-S3.</div>
           <div class="th-grid" id="thGrid"></div>
-          <div class="set-foot">Автовихід через 30 с без дотиків</div>
         </div>
 
         <div id="holdZone" aria-hidden="true"><div class="bar"></div></div>
@@ -461,7 +601,7 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
       </div>
     </div>
   </div>
-  <div class="hint">На екрані: свайп вліво-вправо перемикає «Їзда» ⇄ «Авто». Довгий дотик (1,5 с) на годиннику відкриває батьківський режим, демо-PIN <b>1234</b>. Тема приладів: свайп вгору/вниз на «Їзді», або Налаштування → Тема, або праворуч.</div>
+  <div class="hint">На екрані: свайп вліво-вправо перемикає «Їзда» ⇄ «Радіо» ⇄ «Світло». Довгий дотик (1,5 с) на годиннику відкриває батьківський режим, демо-PIN <b>1234</b>. Тема приладів: свайп вгору/вниз на «Їзді», або Налаштування → Тема, або праворуч.</div>
 </div>
 
 <aside>
@@ -529,13 +669,27 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
   <div class="card">
     <h3>Карта екранів</h3>
 <pre class="map">Заставка (2,4 с): герб із відблиском
-  └→ Їзда (3 теми, свайп ↑↓) ⇄ Радіо ⇄ Авто   свайп ←→
+  └→ Їзда (3 теми, свайп ↑↓) ⇄ Радіо ⇄ Світло   свайп ←→
        ├ рівень з CAN  → картка з персонажем
        ├ пульт активний → синя смуга згори
        ├ тривога       → повноекранне вікно
        └ довгий дотик на годиннику
-            → PIN → Налаштування → Тема (автовихід 30 с)
+            → PIN → Налаштування (розділи зліва, вихід лише «Закрити»)
 Зарядка — замість Їзди, поки підключено зарядку</pre>
+  </div>
+  <div class="card">
+    <h3>Налаштування (батькам, за PIN)</h3>
+    <ul>
+      <li><b>Розкладка:</b> зліва розділи (52 px), справа вміст вибраного. Виходу за таймером нема — лише «Закрити»; «Тема» повертає в розділ «Екран».</li>
+      <li><b>Статус:</b> активні помилки списком (крапка біля пункту меню видна з будь-якого розділу), під ними акумулятор, CAN, фари, канал керування, датчики середовища (температура, вологість, тиск, освітлення), пробіг.</li>
+      <li><b>Статистика:</b> найбільша зафіксована швидкість, пробіг (і витрачена енергія), поїздка (час у русі, середня швидкість), витрата в поїздці Вт·год/км, пік і середній струм, оцінка пробігу на повному заряді. «Скинути» — для швидкості, пробігу, поїздки (разом із витратою) і піку струму; друге натискання «Точно?» протягом 3 с.</li>
+      <li><b>Швидкість:</b> ліміти трьох рівнів від 1 км/год до найбільшої швидкості авто, а коротка жовта зона після неї — «макс» без числа (рівень не обмежує), без поділок; вищий рівень не повільніший за нижчий. Окремий ліміт заднього ходу 1–6 км/год.</li>
+      <li><b>Керування:</b> вмикання ELRS-приймача, PWM-приймача і керування з телефону по Wi-Fi.</li>
+      <li><b>Акумулятор:</b> дані BMS (реальний заряд, напруга, струм, температура, елементи, цикли); еко-режим 10–50 % (вимикає підсвітку); «Пора додому» 5–40 %; межа заряду 70–100 %: стільки реального заряду показується як 100 %.</li>
+      <li><b>Калібрування:</b> діаметр колеса; найбільша швидкість авто 5–15 км/год (кінець числових значень повзунків і кінець шкали на «макс»), поруч найбільша зафіксована, жовта, якщо вища за задану; кермо в три кроки (рівно, до упору вліво, вправо), лише на стоянці.</li>
+      <li><b>Час:</b> година, хвилини, дата; застосовується кнопкою «Зберегти» в RTC плати.</li>
+      <li><b>Екран:</b> тема приладів, яскравість (галочка «Авто» — за датчиком світла), зміна PIN.</li>
+    </ul>
   </div>
   <div class="card">
     <h3>Екран «Радіо»</h3>
@@ -546,6 +700,36 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
       <li><b>Логотипи:</b> файл станцій і картинки на картці microSD (папка radio/), за частотою. Логотип 40×40 для списку й 112×112 для картки, готові RGB565 (≈3 і ≈25 КБ). Тут це вигадані значки.</li>
       <li><b>Рендер:</b> список сторінками без прокрутки, кнопки й рядки рівні прямокутники, змінюється лише картка й один рядок. Прокручування списку пальцем не робимо.</li>
     </ul>
+  </div>
+  <div class="card">
+    <h3>Екран «Світло»: атмосферна підсвітка</h3>
+    <ul>
+      <li><b>Для дитини, без PIN.</b> Зліва в картці — картинка відкритого салону згори (три шари: салон, світіння стрічок, світіння ніг), під карткою кнопка ввімк./вимк., «−», 10 щаблів яскравості й «+» (кнопки одного розміру). Світіння фарбується в поточні кольори: дуга під лобовим склом, лінії по дверях, світлі плями на килимках під ногами. Справа вкладки «Салон» / «Ноги». Загального вимикача нема: кнопка живлення і яскравість належать зоні відкритої вкладки, тож салон і ноги вмикаються й мають яскравість окремо (світиться лише салон, лише ноги чи обидва). Вимкнена зона на картинці лишається ледь сірою, її ефекти й кольори неактивні.</li>
+      <li><b>Салон:</b> чотири великі кнопки ефектів з нерухомим прев'ю (Колір, Веселка, Хвиля, Від швидкості) і 12 кольорів кружечками у два ряди по 6 (теплий і холодний білий, червоний, помаранчевий, жовтий, лайм, зелений, бірюзовий, блакитний, синій, фіолетовий, рожевий). У «Веселці» кольори не обираються, кружечки згасають.</li>
+      <li><b>Ноги:</b> лише сталий колір. Перемикач «Як у салоні» (за замовчуванням): той самий колір, у «Веселці» — колір під центром панелі.</li>
+      <li><b>Батькам</b> (Налаштування): найбільша яскравість, заборона ефектів (лишається «Колір»), автоматичне притушення з фарами та за датчиком світла.</li>
+      <li><b>Рендер:</b> на дисплеї нічого не рухається — ні прев'ю, ні картинка. Картинка вписана в картку: 336×229 у координатах дизайну, 420×286 пікселів панелі (шари обрізані до машини). На платі — три запечені ресурси: салон RGB565 (≈240 КБ), маска стрічок з номером точки <i>u</i> на піксель (A8 + L8, 2 × 120 КБ) і маска ніг (A8, 120 КБ), разом ≈600 КБ флешу. При зміні вибору дисплей один раз складає їх у буфер RGB565 у PSRAM (≈240 КБ, ≈8 мс): колір пікселя = салон + колір(<i>u</i>) × маска. Жодних прозорих шарів у кадрі. Рух видно тільки в самому салоні; нижче — імітація.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Стрічки й ефекти</h3>
+    <ul>
+      <li><b>Стрічки:</b> адресні 5 В (WS2812/SK6812). Панель під лобовим склом зліва направо — окремий вивід. Обидві двері спереду назад — один вивід на обидві паралельно, тож ліва й права завжди однакові. Ноги — два куски по 4 діоди паралельно, сталий колір.</li>
+      <li><b>Кількість діодів (попередньо, 29.11.2026):</b> панель 80, кожні двері 30 (на виводі 30, бо двері паралельно), ноги 2 × 4. Разом 148 фізичних діодів. Кадр на панель 80 × 30 мкс ≈ 2,4 мс, тож 50 кадрів на секунду із запасом.</li>
+      <li><b>Живлення:</b> до 60 мА на діод на повному білому, тобто до ≈8,9 А на всі 148; один повний колір ≈20 мА на діод, ≈3 А. Це оцінка: спершу стрічки живляться від лабораторного БЖ, споживання й кількість діодів міряються, і за ними вибираються DC-DC та ліміт струму. Прошивка оцінює струм із кольорів кадру й притушує все, щоб не перевищити ліміт (Kconfig). Панель (≈1,3 м при 60 діодах/м) живити з обох кінців, щоб не жовтів далекий край.</li>
+      <li><b>Модуль комфорту:</b> GPIO2 — панель, GPIO15 — двері, GPIO1 — ноги. Кожен вихід через буфер 74AHCT125 (3,3 → 5 В, на двері — два канали буфера), 330 Ом послідовно, 5 В від окремого DC-DC із запасом за струмом, 1000 мкФ на вході стрічок.</li>
+      <li><b>Координата ефектів</b> <i>u</i>: 0 у центрі панелі → краї панелі → задні кінці дверей = 1. Ефекти рахуються від <i>u</i>, тому завжди симетричні й ідуть від центру назад.</li>
+      <li><b>Веселка:</b> відтінок = 360°·(0,8·<i>u</i> − <i>t</i>/8 с), повна насиченість; тече від центру назад, повний цикл 8 с.</li>
+      <li><b>Хвиля:</b> обраний колір на 20%, смуга 100% шириною чверть шляху біжить від центру назад за 2,5 с, пауза 1 с.</li>
+      <li><b>Від швидкості:</b> стоїмо — сталий колір 30%; їдемо — 40…100% за часткою від ліміту; на ліміті — хвиля кожні 1,5 с; задній хід — хвиля навпаки, від дверей до панелі.</li>
+      <li><b>Безпека й стан авто:</b> нічого не блимає частіше 3 разів на секунду, жодних червоно-синіх перемикань. Тривога на дисплеї — анімація зупиняється, сталий колір 30%. Зарядка й сон — вимкнено. Без зв'язку з дисплеєм модуль тримає останній вибір, але не яскравіше 30%.</li>
+      <li><b>Протокол:</b> команди «світло ввімк./вимк.», «ефект», «колір (зона, номер)», «яскравість», «ноги як салон», «зона (салон / ноги) ввімк./вимк.»; окреме повідомлення стану світла, бо кадр стану радіо вже майже повний (85 з 96 байт). Власник стану й NVS — модуль.</li>
+    </ul>
+  </div>
+  <div class="card wide">
+    <h3>Як це виглядає в салоні (імітація стрічок, не дисплей)</h3>
+    <p style="margin-top:0">Та сама картинка, що на екрані «Світло», але стрічки живі. Ефект, колір і яскравість беруться з екрана «Світло»; «Від швидкості» бере швидкість з імітації CAN праворуч.</p>
+    <canvas class="cabin-sim" id="cabinSim" width="768" height="524" aria-label="Імітація підсвітки салону"></canvas>
   </div>
   <div class="card">
     <h3>Верхня смуга: пріоритет читання</h3>
@@ -559,12 +743,12 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
   <div class="card wide">
     <h3>Теми приладів і вартість рендера</h3>
     <p style="margin-top:0">Три правила, які тримають ESP32-S3 на стелі дисплея (24 к/с): великі форми запечено в одну непрозору картинку; наживо змінюються лише малі непрозорі області (сегмент, стрілка, цифра); жодних сяйв, тіней і прозорих шарів на великих площах, і нічого не анімується на весь екран. Тому зміна рівня показується непрозорою карткою (≈48% екрана), а не повноекранним вікном: закриття перемальовує лише її площу. Кути в неї прямі навмисно: рушій LVGL не малює те, що під непрозорим об'єктом, лише коли той повністю закриває область, а заокруглений кут цього не робить (заміряно: заокруглена картка відкривалась у 2,4 раза повільніше).</p>
-    <p>Шкала швидкості завжди кінчається на ліміті активного рівня (типово 3, 5 або 12 км/год; у задньому ході не більше 3): на «Кластері» дуга повна на ліміті. Окремої мітки ліміту нема, бо ліміт і є кінець шкали.</p>
+    <p>Шкала швидкості завжди кінчається на ліміті активного рівня (типово 3, 5 км/год або «макс»; у задньому ході не більше ліміту заднього ходу, типово 3): на «Кластері» дуга повна на ліміті. На «макс» шкала кінчається на найбільшій швидкості з калібрування (типово 10 км/год): далі дуга лишається повною, а цифра показує реальну швидкість. Окремої мітки ліміту нема, бо ліміт і є кінець шкали.</p>
     <table class="cost">
       <tr><th>Тема</th><th>Запечено в картинку</th><th>Малюється наживо</th><th>Кадр у русі (1024×600)</th></tr>
       <tr><td>Кластер</td><td>кола, риски, доріжки дуг, підписи (≈0,95 МБ)</td><td>три кольорові дуги, цифри</td><td>45–60 тис. пікс., 6–9 мс (заміряно на платі)</td></tr>
       <tr><td>Пригода</td><td>нічого не треба: тло рівне, усе прямокутники й кола</td><td>бульбашки, цифра, штрихи дороги, смуга запасу</td><td>3–10 тис. пікс., ≈1–4 мс*</td></tr>
-      <tr><td>Авто</td><td>фото авто 400×234 на рівному тлі (≈0,19 МБ, те саме, що на сторінці «Авто»)</td><td>цифра, 10 сегментів заряду, значення запасу</td><td>3–10 тис. пікс., ≈1–4 мс*</td></tr>
+      <tr><td>Авто</td><td>фото авто 400×234 на рівному тлі (≈0,19 МБ, те саме, що на екрані зарядки)</td><td>цифра, 10 сегментів заряду, значення запасу</td><td>3–10 тис. пікс., ≈1–4 мс*</td></tr>
     </table>
     <p style="margin-bottom:0;color:#8a8f98">* Оцінка за геометрією та виміряною швидкістю плати: непрозорі пікселі ≈24 млн/с, змішування з прозорістю ≈6 млн/с. На платі ці теми ще не перевірялись.</p>
   </div>
@@ -576,9 +760,11 @@ table.cost td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
 const $ = id => document.getElementById(id);
 const CH = ['turtle','hare','cheetah'];
 const NAMES = ['Черепаха','Зайчик','Гепард'];
-const S = {screen:'splash', page:'drive', theme:'cluster', modal:null, pedal:4, gear:'D', level:2, limits:[3,5,12],
+const S = {screen:'splash', page:'drive', theme:'cluster', modal:null, pedal:4, gear:'D', level:2, limits:[3,5,Infinity],
   battery:78, lights:true, remote:false, charging:false, demo:false, canLost:false, alert:null,
-  tempL:38, tempR:41, wheel:18, brightness:100, pin:'1234', odo:42, trip:1.4, outdoor:12, outSensor:true, turn:'off', fault:false, allIcons:false};
+  tempL:38, tempR:41, wheel:18, brightness:100, topSpeed:10, autoBright:false, revLim:3, ecoAt:25, returnAt:15, chargeCap:90, humidity:64, pressure:1013, lux:3200,
+  rcElrs:true, rcPwm:false, rcWifi:false, clockOff:0, steer:{l:1228,c:2048,r:2868}, pin:'1234', odo:42, trip:1.4,
+  maxSpeed:9.6, tripTime:1020, tripWh:53, tripAs:4182, odoWh:1640, peakA:14.2, battWh:240, outdoor:12, outSensor:true, turn:'off', fault:false, allIcons:false};
 const THEMES = [
   {id:'cluster', layer:'drive',       name:'Кластер', hint:'Три циферблати, як у Porsche'},
   {id:'kids',    layer:'driveKids',   name:'Пригода', hint:'Великий персонаж і дорога'},
@@ -601,9 +787,10 @@ function applyLayers(){
   show('charge', main && S.charging);
   THEMES.forEach(t=>show(t.layer, onDrive && S.theme===t.id));
   const onRadio = main && !S.charging && S.page==='radio';
+  const onLight = main && !S.charging && S.page==='light';
   show('radio', onRadio);
-  show('chrome', onDrive || onRadio);
-  show("carScr", main && !S.charging && S.page==="car");
+  show('light', onLight);
+  show('chrome', onDrive || onRadio || onLight);
   show('pin', S.modal==='pin');
   show('settings', S.modal==='settings');
   show('themes', S.modal==='themes');
@@ -628,7 +815,7 @@ function setLevel(n, overlay=true){
   if(!overlay || S.screen!=='main') return;
   $('lvUse').setAttribute('href','#'+CH[n-1]);
   $('lvName').textContent = NAMES[n-1];
-  $('lvSub').textContent = `рівень ${n} · до ${fmt(S.limits[n-1],S.limits[n-1]%1?1:0)} км/год`;
+  $('lvSub').textContent = `рівень ${n} · ${limTxt(S.limits[n-1])}`;
   [1,2,3].forEach(i=>$('lv'+i).setAttribute('fill', i<=n ? '#e5322d' : '#3a3d45'));
   const ov=$('levelOv'); ov.classList.remove('on'); void ov.offsetWidth; ov.classList.add('on');
   clearTimeout(lvTimer); lvTimer=setTimeout(()=>ov.classList.remove('on'),2200);
@@ -688,45 +875,174 @@ hz.addEventListener('pointerdown',e=>{ e.stopPropagation(); holding=true; hz.cla
 function endHold(){ holding=false; clearTimeout(holdT); hz.classList.remove('holding'); }
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>hz.addEventListener(ev,endHold));
 
-/* ---------- settings ---------- */
-let idle=30, idleTimer=null;
-function openSettings(){ S.modal='settings'; syncSettings(); applyLayers(); resetIdle(); }
-function resetIdle(){ idle=30; $('setFoot').textContent='Автовихід через 30 с без дотиків';
-  clearInterval(idleTimer); idleTimer=setInterval(()=>{ idle--; $('setFoot').textContent=`Автовихід через ${idle} с без дотиків`; if(idle<=0){ closeSettings(); } },1000); }
-function closeSettings(){ clearInterval(idleTimer); S.modal=null; applyLayers(); }
-$('settings').addEventListener('pointerdown',resetIdle);
+/* ---------- settings: sections on the left, the chosen one on the right; only «Закрити» leaves ---------- */
+const SET_SECS={status:'Статус', stats:'Статистика', speed:'Швидкість', remote:'Керування', battery:'Акумулятор', calib:'Калібрування', time:'Час', screen:'Екран'};
+let setSec='status';
+function openSettings(sec='status'){ S.modal='settings'; showSec(sec); applyLayers(); }
+function closeSettings(){ steerStop(); S.modal=null; applyLayers(); }
+function showSec(sec){
+  if(sec!=='calib') steerStop();
+  setSec=sec; $('setH').textContent=SET_SECS[sec];
+  document.querySelectorAll('#setNav .set-item').forEach(b=>b.setAttribute('aria-current', b.dataset.s===sec));
+  document.querySelectorAll('#settings .set-pane').forEach(p=>p.classList.toggle('on', p.dataset.p===sec));
+  if(sec==='time') tmLoad();
+  syncSettings(); settingsLive();
+}
+$('setNav').addEventListener('click',e=>{ const b=e.target.closest('.set-item'); if(b) showSec(b.dataset.s); });
 $('setClose').onclick=closeSettings;
 $('setTheme').onclick=()=>{ S.modal='themes'; updateThemeCards(); applyLayers(); };
-$('thBack').onclick=()=>{ S.modal='settings'; applyLayers(); };
-$('themes').addEventListener('pointerdown',resetIdle);
+$('thBack').onclick=()=>openSettings('screen');
+const rngFill=r=>r.style.setProperty('--p', ((r.value-r.min)/(r.max-r.min)*100)+'%');
+function setRng(id,v,txt){ const r=$(id); r.value=v; rngFill(r); $(id+'V').textContent=txt; }
+/* the car's top speed (Калібрування) ends the sliders' numbers and the gauge scale; past it a level is "макс": no limit */
+const limTxt=v=>v>S.topSpeed ? 'макс' : `до ${fmt(v,v%1?1:0)} км/год`;
+function spdFill(r){
+  const pct=v=>(v-r.min)/(r.max-r.min)*100, p=pct(+r.value), z=pct(S.topSpeed), a=Math.min(p,z), b=Math.max(p,z);
+  r.style.setProperty('--trk', `linear-gradient(90deg,var(--red) 0 ${a}%,var(--amber) ${a}% ${p}%,var(--track) ${p}% ${b}%,#4a3a14 ${b}% 100%)`);
+}
+const kmh=v=>v>S.topSpeed ? 'макс' : fmt(v,v%1?1:0)+' км/год';
+const autoBright=()=>Math.max(30,Math.min(100,Math.round((30+70*Math.min(1,Math.log10(1+S.lux)/4))/5)*5));
+function applyBright(){ screen.style.filter=`brightness(${(S.autoBright?autoBright():S.brightness)/100})`; }
 function syncSettings(){
-  [1,2,3].forEach(i=>{ const r=$('lim'+i); r.value=S.limits[i-1]; $('lim'+i+'v').textContent=fmt(S.limits[i-1],S.limits[i-1]%1?1:0)+' км/год'; r.style.setProperty('--p',((S.limits[i-1]-1)/7*100)+'%'); });
-  $('whVal').textContent=S.wheel+' см'; $('bright').value=S.brightness; $('brVal').textContent=S.brightness+'%';
+  [1,2,3].forEach(i=>{ const r=$('lim'+i), v=S.limits[i-1]; r.max=S.topSpeed+1; r.value=v>S.topSpeed ? r.max : v; spdFill(r); $('lim'+i+'v').textContent=kmh(v); $('lim'+i+'v').style.color=v>S.topSpeed?'var(--amber)':''; });
+  setRng('revLim', S.revLim, kmh(S.revLim));
+  $('whVal').textContent=S.wheel+' см';
+  $('topVal').textContent=fmt(S.topSpeed,S.topSpeed%1?1:0)+' км/год';
+  const br=$('bright'); br.disabled=S.autoBright; br.value=S.autoBright?autoBright():S.brightness; rngFill(br);
+  $('brVal').textContent=br.value+'%'; $('brAuto').setAttribute('aria-checked',S.autoBright); $('brAuto').querySelector('.box').textContent=S.autoBright?'✓':'';
+  setRng('ecoAt', S.ecoAt, S.ecoAt+'%');
+  document.querySelectorAll('#settings [data-rc]').forEach(b=>b.setAttribute('aria-checked',!!S[b.dataset.rc]));
+  $('wifiNote').textContent = S.rcWifi ? 'мережа «Bambi-6111» · 192.168.4.1' : 'точка доступу на авто';
+  setRng('retAt', S.returnAt, S.returnAt+'%');
+  setRng('capAt', S.chargeCap, S.chargeCap+'%');
+  $('capNote').textContent=`100% на екрані = ${S.chargeCap}% акумулятора`;
+  $('thName').textContent=THEMES.find(t=>t.id===S.theme).name;
+  steerShow();
 }
 [1,2,3].forEach(i=>$('lim'+i).addEventListener('input',e=>{
-  const v=+e.target.value; S.limits[i-1]=v;
+  const v=+e.target.value>S.topSpeed ? Infinity : +e.target.value; S.limits[i-1]=v;   /* the amber zone snaps to max */
   for(let j=i;j<3;j++) if(S.limits[j]<v) S.limits[j]=v;
   for(let j=i-2;j>=0;j--) if(S.limits[j]>v) S.limits[j]=v;
   syncSettings();
 }));
 $('whMinus').onclick=()=>{ S.wheel=Math.max(10,S.wheel-1); syncSettings(); };
 $('whPlus').onclick=()=>{ S.wheel=Math.min(30,S.wheel+1); syncSettings(); };
-$('bright').addEventListener('input',e=>{ S.brightness=+e.target.value; screen.style.filter=`brightness(${S.brightness/100})`; syncSettings(); });
+function setTop(v){ S.topSpeed=Math.max(5,Math.min(15,v)); S.limits=S.limits.map(l=>l===Infinity ? l : Math.min(l,S.topSpeed)); syncSettings(); }
+$('topMinus').onclick=()=>setTop(S.topSpeed-0.5);
+$('topPlus').onclick=()=>setTop(S.topSpeed+0.5);
+$('bright').addEventListener('input',e=>{ S.brightness=+e.target.value; applyBright(); syncSettings(); });
+$('brAuto').onclick=()=>{ S.autoBright=!S.autoBright; applyBright(); syncSettings(); };
+$('revLim').addEventListener('input',e=>{ S.revLim=+e.target.value; syncSettings(); });
+$('ecoAt').addEventListener('input',e=>{ S.ecoAt=+e.target.value; syncSettings(); });
+$('settings').addEventListener('click',e=>{ const b=e.target.closest('[data-rc]'); if(b){ S[b.dataset.rc]=!S[b.dataset.rc]; syncSettings(); settingsLive(); } });
+$('retAt').addEventListener('input',e=>{ S.returnAt=+e.target.value; lowShown=false; syncSettings(); });
+$('capAt').addEventListener('input',e=>{ S.chargeCap=+e.target.value; syncSettings(); });
 $('pinChange').onclick=()=>toast('Зміна PIN: введіть новий двічі (у прототипі не реалізовано)');
+
+/* status and BMS values follow the car while the settings are open */
+function settingsLive(){
+  if(S.modal!=='settings') return;
+  const amps=sp>0.1 ? 0.6+sp*0.55 : 0, real=S.battery*S.chargeCap/100, volts=21+real*0.045;
+  const faults=[];
+  if(S.fault) faults.push(['Помилка контролера','код E12 · мотор лівий']);
+  if(S.canLost) faults.push(['Немає зв\'язку CAN','вузли не відповідають']);
+  if(S.battery<S.returnAt && !S.charging) faults.push(['Мало заряду',`${Math.round(S.battery)}% · пора додому`]);
+  const key=faults.map(f=>f.join()).join('|');
+  if(key!==settingsLive.key){
+    settingsLive.key=key;
+    $('stFaults').innerHTML = faults.length ? faults.map(f=>`<div class="st-fault"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')
+      : '<div class="st-ok"><i>✓</i>Помилок немає</div>';
+    $('navDot').style.display = faults.length ? 'block' : 'none';
+  }
+  $('stBatt').textContent=`${Math.round(S.battery)}% · ${fmt(volts)} В`;
+  $('stCan').textContent=S.canLost?'немає відповіді':'3 вузли'; $('stCan').style.color=S.canLost?'var(--amber)':'var(--green)';
+  $('stLights').textContent=S.lights?'увімкнено':'вимкнено';
+  const rc=[S.rcElrs&&'ELRS', S.rcPwm&&'PWM', S.rcWifi&&'Wi-Fi'].filter(Boolean).join(', ');
+  $('stRemote').textContent=S.remote?'керують батьки':(rc||'вимкнено'); $('stRemote').style.color=S.remote?'var(--blue)':'';
+  const sens=S.outSensor, t=Math.round(S.outdoor), none='немає даних';
+  $('stTemp').textContent=sens ? (t>0?'+':t<0?'−':'')+Math.abs(t)+'°C' : none;
+  $('stHum').textContent=sens ? S.humidity+'%' : none;
+  $('stPress').textContent=sens ? S.pressure+' гПа' : none;
+  $('stLux').textContent=sens ? S.lux.toLocaleString('uk-UA')+' лк' : none;
+  ['stTemp','stHum','stPress','stLux'].forEach(id=>$(id).style.color=sens?'':'var(--dim)');
+  $('stOdo').textContent=fmt(S.odo)+' км'; $('stTrip').textContent=fmt(S.trip,2)+' км';
+  $('bmReal').textContent=Math.round(real)+'%';
+  $('bmV').textContent=fmt(volts)+' В';
+  $('bmA').textContent=S.charging ? '+0,8 А' : (amps>0 ? '−'+fmt(amps*2.05) : '0,0')+' А';
+  $('bmT').textContent=Math.round(26+amps*1.5)+'°C';
+  $('bmCell').textContent=`${fmt(volts/6-0.01,2)}…${fmt(volts/6+0.01,2)} В`;
+  statsLive();
+}
+
+/* statistics: each "Скинути" asks once more ("Точно?") for 3 s, so a stray tap does not wipe the odometer */
+function statsLive(){
+  const dur=s=>{ const m=Math.round(s/60); return m<60 ? m+' хв' : Math.floor(m/60)+' год '+(m%60)+' хв'; };
+  const whKm=S.trip>0.05 ? S.tripWh/S.trip : null;
+  $('sxTop').textContent=fmt(S.maxSpeed)+' км/год';
+  $('sxOdo').textContent=fmt(S.odo)+' км'; $('sxOdoN').textContent=`витрачено ${fmt(S.odoWh/1000,2)} кВт·год`;
+  $('sxTrip').textContent=fmt(S.trip,2)+' км';
+  $('sxTripN').textContent=`у русі ${dur(S.tripTime)} · середня ${S.tripTime>0 ? fmt(S.trip/(S.tripTime/3600)) : '0,0'} км/год`;
+  $('sxUse').textContent=whKm===null ? '—' : Math.round(whKm)+' Вт·год/км'; $('sxUseN').textContent=`усього ${Math.round(S.tripWh)} Вт·год`;
+  $('sxPeak').textContent=fmt(S.peakA)+' А'; $('sxPeakN').textContent=`середній у поїздці ${S.tripTime>0 ? fmt(S.tripAs/S.tripTime) : '0,0'} А`;
+  $('sxRange').textContent=whKm===null ? '—' : '≈ '+fmt(S.battWh*S.chargeCap/100/whKm)+' км';
+  $('sxRangeN').textContent=`${S.battWh} Вт·год × межа ${S.chargeCap}% за витратою поїздки`;
+  $('topNote').innerHTML=`зафіксовано найбільше: <b style="color:${S.maxSpeed>S.topSpeed ? 'var(--amber)' : 'var(--text)'};font-weight:500">${fmt(S.maxSpeed)} км/год</b>`;
+}
+const RESETS={top:()=>{ S.maxSpeed=0; }, odo:()=>{ S.odo=0; S.odoWh=0; }, peak:()=>{ S.peakA=0; },
+  trip:()=>{ S.trip=0; S.tripTime=0; S.tripWh=0; S.tripAs=0; }};
+$('settings').addEventListener('click',e=>{ const b=e.target.closest('[data-rs]'); if(!b) return;
+  if(!b.classList.contains('sure')){ b.classList.add('sure'); b.textContent='Точно?'; clearTimeout(b.t); b.t=setTimeout(()=>{ b.classList.remove('sure'); b.textContent='Скинути'; },3000); return; }
+  clearTimeout(b.t); b.classList.remove('sure'); b.textContent='Скинути'; RESETS[b.dataset.rs](); statsLive(); toast('Скинуто'); });
+
+/* steering: the stored left, centre and right sensor values; calibration walks through them on a parked car */
+const STEER_MAX=4095, STEER_STEPS=['Поставте кермо рівно','Поверніть кермо до упору вліво','Поверніть кермо до упору вправо'];
+let steerStep=-1, steerNew={};
+const stPos=v=>(v/STEER_MAX*100)+'%';
+function steerShow(){
+  const st=steerStep<0 ? S.steer : Object.assign({},S.steer,steerNew);
+  $('stL').style.left=stPos(st.l); $('stC').style.left=stPos(st.c); $('stR').style.left=stPos(st.r);
+  $('stRg').style.left=stPos(st.l); $('stRg').style.width=((st.r-st.l)/STEER_MAX*100)+'%';
+  $('stLv').textContent='ліво '+st.l; $('stCv').textContent='центр '+st.c; $('stRv').textContent='право '+st.r;
+  const raw=[2051,1204,2893][steerStep];   /* what the sensor reads at each step in the demo */
+  $('stNow').style.display=steerStep<0?'none':''; if(steerStep>=0) $('stNow').style.left=stPos(raw);
+  $('stStep').textContent=steerStep<0 ? '' : `${steerStep+1}/3 · ${STEER_STEPS[steerStep]} · датчик ${raw}`;
+  $('stBtns').innerHTML = steerStep<0 ? '<button class="scr-btn set-act" data-st="go">Калібрувати</button>'
+    : '<button class="scr-btn set-act" data-st="stop">Скасувати</button><button class="scr-btn set-act" data-st="next">'+(steerStep<2?'Далі':'Зберегти')+'</button>';
+}
+function steerStop(){ steerStep=-1; steerNew={}; steerShow(); }
+$('stBtns').addEventListener('click',e=>{ const b=e.target.closest('[data-st]'); if(!b) return; const a=b.dataset.st;
+  if(a==='go'){ if(sp>0.05){ toast('Спершу зупиніться'); return; } steerStep=0; steerNew={}; }
+  else if(a==='stop'){ steerStop(); return; }
+  else { steerNew[['c','l','r'][steerStep]]=[2051,1204,2893][steerStep];
+    if(steerStep<2) steerStep++; else { Object.assign(S.steer,steerNew); steerStep=-1; steerNew={}; toast('Кермо відкалібровано'); } }
+  steerShow(); });
+
+/* time: edited as fields, applied on «Зберегти» (the board's RTC in the firmware, an offset here) */
+const tm={};
+const tmDays=()=>new Date(tm.y,tm.mo,0).getDate();
+function tmLoad(){ const d=new Date(Date.now()+S.clockOff); Object.assign(tm,{h:d.getHours(),m:d.getMinutes(),d:d.getDate(),mo:d.getMonth()+1,y:d.getFullYear()}); tmShow(); }
+function tmShow(){ const p=v=>String(v).padStart(2,'0'); $('tmH').textContent=p(tm.h); $('tmM').textContent=p(tm.m); $('tmD').textContent=p(tm.d); $('tmMo').textContent=p(tm.mo); $('tmY').textContent=tm.y; }
+$('settings').addEventListener('click',e=>{ const b=e.target.closest('[data-tm]'); if(!b) return; const k=b.dataset.tm, d=+b.dataset.d;
+  const wrap=(v,lo,hi)=>v<lo?hi:v>hi?lo:v;
+  if(k==='h') tm.h=wrap(tm.h+d,0,23); else if(k==='m') tm.m=wrap(tm.m+d,0,59);
+  else if(k==='mo') tm.mo=wrap(tm.mo+d,1,12); else if(k==='y') tm.y=Math.max(2024,Math.min(2099,tm.y+d));
+  else tm.d=wrap(tm.d+d,1,tmDays());
+  tm.d=Math.min(tm.d,tmDays()); tmShow(); });
+$('tmSave').onclick=()=>{ S.clockOff=new Date(tm.y,tm.mo-1,tm.d,tm.h,tm.m).getTime()-Date.now(); clock(); toast('Час збережено'); };
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2200); }
 
 /* ---------- swipe ---------- */
 let sx=null, sy=null;
 screen.addEventListener('pointerdown',e=>{ if(S.screen==='main'&&!S.modal&&!S.alert&&!S.charging){ sx=e.clientX; sy=e.clientY; } });
 screen.addEventListener('pointerup',e=>{ if(sx===null||holding) { sx=null; return; } const dx=e.clientX-sx, dy=e.clientY-sy; sx=null;
-  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ const PG=['drive','radio','car'], i=PG.indexOf(S.page); S.page = PG[Math.max(0,Math.min(2,i+(dx<0?1:-1)))]; applyLayers(); }
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ const PG=['drive','radio','light'], i=PG.indexOf(S.page); S.page = PG[Math.max(0,Math.min(PG.length-1,i+(dx<0?1:-1)))]; applyLayers(); }
   else if(Math.abs(dy)>50 && S.page==='drive'){ cycleTheme(dy<0 ? 1 : -1); } });   /* swipe up = next theme, down = previous */
 function cycleTheme(d){ const i=THEMES.findIndex(t=>t.id===S.theme), n=THEMES[(i+d+THEMES.length)%THEMES.length]; setTheme(n.id); toast('Тема: '+n.name); }
 
 /* ---------- controls ---------- */
 $('pedal').addEventListener('input',e=>{ S.pedal=+e.target.value; syncControls(); });
 $('outT').addEventListener('input',e=>{ S.outdoor=+e.target.value; syncControls(); });
-$('batt').addEventListener('input',e=>{ S.battery=+e.target.value; if(S.battery>15) lowShown=false; syncControls(); });
+$('batt').addEventListener('input',e=>{ S.battery=+e.target.value; if(S.battery>S.returnAt+5) lowShown=false; syncControls(); });
 $('gearSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ S.gear=b.dataset.g; syncControls(); } });
 $('turnSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ S.turn=b.dataset.n; syncControls(); } });
 $('lvlSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setLevel(+b.dataset.l); });
@@ -883,6 +1199,170 @@ $('radio').addEventListener('click',e=>{
   else if(a==='vol'){ R.vol=+b.dataset.v; R.mute=false; radioRender(); }
 });
 
+/* ---------- light ----------
+ * The page itself is static: previews are still pictures, nothing on the display animates. The animated cabin
+ * view below the specs shows what the strips do. Effects are functions of u (0 at the middle of the dash,
+ * 1 at the back ends of the doors) and time, so left and right always match (the doors share one output). */
+const LCOL=[{n:'Теплий білий',c:'#ffe1bd'},{n:'Червоний',c:'#ff3b30'},{n:'Помаранчевий',c:'#ff8a1f'},{n:'Жовтий',c:'#ffd21f'},
+  {n:'Лайм',c:'#b4f02a'},{n:'Зелений',c:'#3fd95a'},
+  {n:'Холодний білий',c:'#e6f0ff'},{n:'Бірюзовий',c:'#1fe0c0'},{n:'Блакитний',c:'#35d0ff'},{n:'Синій',c:'#3a6bff'},
+  {n:'Фіолетовий',c:'#a24bff'},{n:'Рожевий',c:'#ff5fb0'}];
+const LFX=[{id:'solid',n:'Колір'},{id:'rainbow',n:'Веселка'},{id:'wave',n:'Хвиля'},{id:'speed',n:'Від швидкості'}];
+const L={cabinOn:true, feetOn:true, zone:'cabin', fx:'wave', cabin:9, feet:9, feetSync:true, cabinBri:7, feetBri:7};
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbStr=(c,k)=>`rgb(${c.map(v=>Math.round(v*Math.max(0,Math.min(1,k)))).join(',')})`;
+const hsv=(h,k)=>{ h=((h%360)+360)%360; const f=n=>{ const x=(n+h/60)%6; return 255*(1-Math.max(0,Math.min(x,4-x,1))); }; return rgbStr([f(5),f(3),f(1)],k); };
+/* colour of the strip at u (0..1) and time t (ms); f = speed / limit for "speed", rev = reverse gear */
+/* forFeet: the feet following the rainbow, whatever the cabin switch, at the feet's brightness */
+function lightAt(u,t,f,rev,still,forFeet){
+  if(!L.cabinOn && !forFeet) return '#1a1c20';
+  /* still pictures on the display are brighter than the strips would be, so a dim choice stays readable */
+  const bri = forFeet ? L.feetBri : L.cabinBri;
+  const k = still ? 0.35+0.65*bri/10 : bri/10, col=hex2rgb(LCOL[L.cabin].c);
+  if(L.fx==='rainbow') return hsv(360*(0.8*u - (still?0:t/8000)), k);
+  const band=(period,run)=>{ if(still) return Math.max(0,1-Math.abs(u-0.55)/0.12); let pos=(t%period)/run; if(rev) pos=1-pos; return pos>1.15||pos<-0.15 ? 0 : Math.max(0,1-Math.abs(u-pos)/0.12); };
+  if(L.fx==='wave') return rgbStr(col, k*((still?0.45:0.2)+(still?0.55:0.8)*band(3500,2500)));
+  if(L.fx==='speed'){
+    if(still) return rgbStr(col, k*0.8);
+    if(f<0.05) return rgbStr(col, k*0.3);
+    const level=0.4+0.6*Math.min(1,f);
+    return rgbStr(col, k*(f>0.95 ? Math.max(level*0.6, band(1500,1100)) : level));
+  }
+  return rgbStr(col,k);
+}
+function feetColor(t,still){
+  if(!L.feetOn) return '#1a1c20';
+  const k = still ? 0.35+0.65*L.feetBri/10 : L.feetBri/10;
+  if(L.feetSync) return L.fx==='rainbow' ? lightAt(0,t,0,false,!!still,true) : rgbStr(hex2rgb(LCOL[L.cabin].c), k);
+  return rgbStr(hex2rgb(LCOL[L.feet].c), k);
+}
+/* Cabin picture: three aligned 1536x1024 layers with alpha - the open cabin from above, the strip glow
+ * (dash arc, door lines) and the footwell glow. The glows are white masks tinted per pixel: the strip colour
+ * depends on u, so a rainbow runs along the arc. Rendering keeps the base and per-pixel mask strength and u
+ * once per canvas size, then adds a 64-entry palette of the effect per frame. */
+const CAB_D = 40/(40+30);   /* half of the dash (40 of 80 LEDs) against one door (30): the dash share of the effect path */
+const CAB_SRC = {base:'assets/cabin-top.webp', strips:'assets/cabin-strips.webp', feet:'assets/cabin-feet.webp'};
+const CAB_CROP = {x:70, y:72, w:1396, h:952};   /* the car without the transparent margins of the 1536x1024 layers */
+let cabImgs = null;
+Promise.all(Object.values(CAB_SRC).map(src=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=src; })))
+  .then(([base,strips,feet])=>{ if(base&&strips&&feet){ cabImgs={base,strips,feet}; lightRender(); } });
+/* u of a strip pixel, in source (1536x1024) coordinates: the dash arc above y 345, the doors below */
+function cabU(x,y){
+  if(y<345) return Math.min(1,Math.abs(x-768)/352)*CAB_D;
+  return CAB_D + Math.max(0,Math.min(1,(y-400)/390))*(1-CAB_D);
+}
+/* the wheel and the seat backs stand above the footwell glow (source pixels, as tools/make_cabin.py): the rim
+ * between two ellipses with a soft shadow below, the lower spoke, the seat outlines */
+const CAB_RIM_OUT = {x:585, y:410, rx:143, ry:141}, CAB_RIM_IN = {x:585, y:410, rx:119, ry:118}, CAB_SHADOW = 0.1;
+const CAB_FEATHER = 3, CAB_SEAT_SPILL = 7;   /* the glow fades in over 3 px and runs 7 px onto a seat edge, as in the lit render */
+const CAB_SPOKE = [[[561,470],[574,470],[577,540],[566,540]],
+  [[604,470],[617,470],[614,540],[603,540]],
+  [[565,531],[615,531],[610,547],[570,547]]];
+const CAB_SEATS = [[[338,740],[348,707],[358,694],[368,680],[378,666],[389,653],[399,646],[410,643],[430,642],[580,643],[591,647],[602,653],[612,661],[622,675],[632,693],[642,713],[647,730],[654,750],[670,1024],[324,1024]],
+  [[886,750],[892,730],[896,720],[904,704],[914,686],[922,672],[932,659],[945,651],[960,646],[976,643],[1120,643],[1141,647],[1156,654],[1168,663],[1178,677],[1186,694],[1194,712],[1200,730],[1204,750],[1222,1024],[870,1024]]];
+function cabInside(poly,x,y){
+  let hit=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [x0,y0]=poly[j], [x1,y1]=poly[i];
+    if((y0>y)!==(y1>y) && x < x0+(y-y0)*(x1-x0)/(y1-y0)) hit=!hit; }
+  return hit;
+}
+/* signed distance to an outline, negative inside */
+function cabOutside(poly,x,y){
+  let d=Infinity;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [x0,y0]=poly[j], dx=poly[i][0]-x0, dy=poly[i][1]-y0;
+    const t=Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy))); d=Math.min(d,Math.hypot(x-x0-t*dx,y-y0-t*dy)); }
+  return cabInside(poly,x,y) ? -d : d;
+}
+const cabFade=d=>Math.min(1,Math.max(0,d/CAB_FEATHER));
+const cabEllipse=(e,x,y)=>Math.hypot((x-e.x)/e.rx,(y-e.y)/e.ry);
+/* how much of the footwell glow shows at a source pixel, 0..1 */
+function cabFloor(x,y){
+  let k=Math.min(...CAB_SEATS.map(s=>cabFade(cabOutside(s,x,y)+CAB_SEAT_SPILL)), ...CAB_SPOKE.map(s=>cabFade(cabOutside(s,x,y))));
+  const rimIn=(1-cabEllipse(CAB_RIM_IN,x,y))*CAB_RIM_IN.ry, shadow=Math.min(1,Math.max(0,(cabEllipse(CAB_RIM_OUT,x,y)-1)/CAB_SHADOW));
+  return k*Math.max(cabFade(rimIn),shadow);
+}
+function cabLayer(w,h){
+  if(!cabImgs) return null;
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d',{willReadFrequently:true});
+  const C=CAB_CROP, grab=img=>{ g.clearRect(0,0,w,h); g.drawImage(img,C.x,C.y,C.w,C.h,0,0,w,h); return g.getImageData(0,0,w,h).data; };
+  const base=grab(cabImgs.base), strips=grab(cabImgs.strips), feet=grab(cabImgs.feet);
+  const sIdx=[], sK=[], sU=[], fIdx=[], fK=[], sx=CAB_CROP.w/w, sy=CAB_CROP.h/h;
+  for(let p=0;p<w*h;p++){
+    const i=p*4, ks=strips[i+3]/255*(strips[i]+strips[i+1]+strips[i+2])/765, kf=feet[i+3]/255*(feet[i]+feet[i+1]+feet[i+2])/765;
+    if(ks>0.02){ sIdx.push(i); sK.push(ks); sU.push(Math.round(cabU(CAB_CROP.x+(p%w)*sx, CAB_CROP.y+Math.floor(p/w)*sy)*63)); }
+    const kv=kf>0.02 ? kf*cabFloor(CAB_CROP.x+(p%w+0.5)*sx, CAB_CROP.y+(Math.floor(p/w)+0.5)*sy) : 0;
+    if(kv>0.02){ fIdx.push(i); fK.push(kv); }
+    if(base[i+3]<255){ /* transparent background -> the card colour (#14161a) */ const a=base[i+3]/255; base[i]=base[i]*a+20*(1-a); base[i+1]=base[i+1]*a+22*(1-a); base[i+2]=base[i+2]*a+26*(1-a); base[i+3]=255; }
+  }
+  return {w,h,base,sIdx,sK:Float32Array.from(sK),sU:Uint8Array.from(sU),fIdx,fK:Float32Array.from(fK)};
+}
+const rgbOf = c => c[0]==='#' ? hex2rgb(c) : c.match(/\d+/g).map(Number);
+function paintCabin(canvas, layer, colourAt, feet, on){
+  const cabOn = on && L.cabinOn, feetOn = on && L.feetOn;   /* a zone that is off stays a faint grey */
+  if(!canvas || !layer) return;
+  const g=canvas.getContext('2d'), img=g.createImageData(layer.w,layer.h), d=img.data;
+  d.set(layer.base);
+  const pal=Array.from({length:64},(_,b)=> cabOn ? rgbOf(colourAt(b/63)) : [70,72,78]);
+  const add=(i,c,k)=>{ d[i]=Math.min(255,d[i]+c[0]*k*1.2); d[i+1]=Math.min(255,d[i+1]+c[1]*k*1.2); d[i+2]=Math.min(255,d[i+2]+c[2]*k*1.2); };
+  const sk = cabOn ? 1 : 0.35, fk = feetOn ? 1 : 0.35;
+  for(let n=0;n<layer.sIdx.length;n++) add(layer.sIdx[n], pal[layer.sU[n]], layer.sK[n]*sk);
+  const fc = feetOn ? rgbOf(feet) : [70,72,78];
+  for(let n=0;n<layer.fIdx.length;n++) add(layer.fIdx[n], fc, layer.fK[n]*fk);
+  g.putImageData(img,0,0);
+}
+let pageLayer=null, simLayer=null;
+const icoPower='<path d="M12 3v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
+function lightRender(){
+  /* power and brightness belong to the zone of the open tab */
+  const cab=L.zone==='cabin', rainbow=L.fx==='rainbow', live = cab ? L.cabinOn : L.feetOn, bri = cab ? L.cabinBri : L.feetBri;
+  let h='';
+  h+=`<div class="a rd-card" style="left:24px;top:80px;width:352px;height:300px"></div>`;
+  h+=`<canvas class="a" id="lightCab" width="672" height="458" style="left:32px;top:116px;width:336px;height:229px"></canvas>`;
+  h+=`<button class="rd-b ${live?'on':''}" data-a="power" style="left:24px;top:408px;width:52px;height:52px" aria-label="${cab?'Підсвітка салону':'Підсвітка ніг'}"><svg viewBox="0 0 24 24" style="width:24px;height:24px" aria-hidden="true">${icoPower}</svg></button>`;
+  h+=`<button class="rd-b ${live?'':'dis'}" data-a="bm" style="left:84px;top:408px;width:52px;height:52px;font-size:28px" aria-label="Тьмяніше">−</button>`;
+  h+=`<div class="a" style="left:148px;top:408px;width:164px;height:52px;${live?'':'pointer-events:none'}">`+Array.from({length:10},(_,i)=>`<div class="rd-seg ${i<bri?'on':''} ${live?'':'mut'}" data-a="bri" data-v="${i+1}" style="left:${i*17}px;height:${14+i*4}px;width:11px"></div>`).join('')+`</div>`;
+  h+=`<button class="rd-b ${live?'':'dis'}" data-a="bp" style="left:324px;top:408px;width:52px;height:52px;font-size:28px" aria-label="Яскравіше">+</button>`;
+  h+=`<button class="rd-b ${cab?'on':''}" data-a="zone" data-z="cabin" style="left:392px;top:80px;width:184px;height:44px">Салон</button>`;
+  h+=`<button class="rd-b ${cab?'':'on'}" data-a="zone" data-z="feet" style="left:592px;top:80px;width:184px;height:44px">Ноги</button>`;
+  const pv=id=>{ const st=Object.assign({},L,{fx:id,cabinOn:true}); const save=Object.assign({},L); Object.assign(L,st);
+    const stops=Array.from({length:9},(_,i)=>lightAt(i/8,0,0.7,false,true)).join(','); Object.assign(L,save); return `linear-gradient(90deg,${stops})`; };
+  let swDisabled=!live;
+  if(cab){
+    LFX.forEach((f,i)=>{ const x=392+(i%2)*200, y=136+Math.floor(i/2)*84;
+      h+=`<button class="lt-fx ${L.fx===f.id?'on':''}" data-a="fx" data-f="${f.id}" style="left:${x}px;top:${y}px;width:184px;height:76px;${live?'':'opacity:.35;pointer-events:none'}"><span class="pv" style="background:${pv(f.id)}"></span>${f.n}</button>`; });
+    swDisabled = !live || rainbow;
+  } else {
+    h+=`<button class="lt-sync ${L.feetSync?'on':''}" data-a="sync" style="left:392px;top:136px;width:384px;height:64px;${live?'':'opacity:.35;pointer-events:none'}"><span class="box">${L.feetSync?'✓':''}</span>Як у салоні</button>`;
+    swDisabled = !live || L.feetSync;
+  }
+  const sel = cab ? L.cabin : L.feet, sy = cab ? 312 : 236;
+  LCOL.forEach((c,i)=>{ const x=392+(i%6)*66.4, y=sy+Math.floor(i/6)*64;
+    h+=`<button class="lt-sw ${i===sel?'on':''} ${swDisabled?'dis':''}" data-a="col" data-c="${i}" style="left:${x}px;top:${y}px;background:${c.c}" aria-label="${c.n}"></button>`; });
+  if(cab && rainbow && live) h+=`<div class="a" style="left:392px;top:444px;width:384px;font-size:14px;color:var(--muted)">Веселка сама міняє кольори</div>`;
+  $('light').innerHTML=h;
+  if(!pageLayer) pageLayer=cabLayer(672,458);
+  paintCabin($('lightCab'), pageLayer, u=>lightAt(u,0,0.6,false,true), feetColor(0,true), true);
+}
+$('light').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]'); if(!b) return;
+  const a=b.dataset.a;
+  const briKey = L.zone==='cabin' ? 'cabinBri' : 'feetBri';
+  if(a==='power'){ if(L.zone==='cabin') L.cabinOn=!L.cabinOn; else L.feetOn=!L.feetOn; }
+  else if(a==='bm') L[briKey]=Math.max(1,L[briKey]-1);
+  else if(a==='bp') L[briKey]=Math.min(10,L[briKey]+1);
+  else if(a==='bri') L[briKey]=+b.dataset.v;
+  else if(a==='zone') L.zone=b.dataset.z;
+  else if(a==='fx') L.fx=b.dataset.f;
+  else if(a==='sync') L.feetSync=!L.feetSync;
+  else if(a==='col'){ if(L.zone==='cabin') L.cabin=+b.dataset.c; else L.feet=+b.dataset.c; }
+  lightRender();
+});
+function cabinSimFrame(t,f,rev){
+  const c=$('cabinSim'); if(!c) return;
+  if(!simLayer){ simLayer=cabLayer(c.width,c.height); if(!simLayer) return; }
+  paintCabin(c, simLayer, u=>lightAt(u,t,f,rev,false), feetColor(t), true);
+}
+
 /* ---------- scenes ---------- */
 const base = ()=>Object.assign(S,{modal:null,alert:null,canLost:false,fault:false,turn:'off',charging:false,remote:false,demo:false,page:'drive',screen:'main',gear:'D',lights:true,tempL:38,tempR:41});
 const SCENES = [
@@ -901,7 +1381,9 @@ const SCENES = [
   ['Радіо', ()=>{ base(); S.page='radio'; S.pedal=3; R.tab='all'; radioRender(); }],
   ['Радіо: скан', ()=>{ base(); S.page='radio'; S.pedal=0; S.gear='N'; applyLayers(); radioScan(); }],
   ['Радіо: улюблені', ()=>{ base(); S.page='radio'; S.pedal=3; R.tab='fav'; radioRender(); }],
-  ['Екран авто', ()=>{ base(); S.page='car'; S.pedal=4; }],
+  ['Світло', ()=>{ base(); S.page='light'; S.pedal=4; Object.assign(L,{cabinOn:true,feetOn:true,zone:'cabin',fx:'wave',cabin:9}); lightRender(); }],
+  ['Світло: веселка', ()=>{ base(); S.page='light'; S.pedal=4; Object.assign(L,{cabinOn:true,zone:'cabin',fx:'rainbow'}); lightRender(); }],
+  ['Світло: ноги', ()=>{ base(); S.page='light'; S.pedal=0; Object.assign(L,{feetOn:true,zone:'feet',feetSync:false,feet:2}); lightRender(); }],
   ['Зарядка', ()=>{ base(); S.charging=true; S.gear='N'; S.battery=62; }],
   ['PIN', ()=>{ base(); S.pedal=0; S.gear='N'; applyLayers(); openPin(); }],
   ['Налаштування', ()=>{ base(); S.pedal=0; S.gear='N'; applyLayers(); openSettings(); }],
@@ -1054,7 +1536,7 @@ function frame(t){
     if(Math.floor(demoT)%37!==20) setLevel.done=false;
   }
   const lim = S.limits[S.level-1];
-  const effLim = S.gear==='R' ? Math.min(lim,3) : lim;
+  const effLim = S.gear==='R' ? Math.min(lim,S.revLim) : lim;
   const moving = S.gear!=='N' && !S.charging && !(S.alert==='overheat');
   const target = moving ? Math.min(S.pedal,effLim) : 0;
   const atLimit = moving && S.pedal > effLim+0.05;
@@ -1063,21 +1545,26 @@ function frame(t){
 
   if(S.screen==='main'){
     const km = sp*dt/3600; S.trip+=km; S.odo+=km;
+    const amps = sp>0.1 ? (0.6+sp*0.55)*2.05 : 0, wh = (21+S.battery*S.chargeCap/100*0.045)*amps*dt/3600;   /* demo: current grows with speed */
+    if(sp>0.1){ S.tripTime+=dt; S.tripAs+=amps*dt; }
+    S.tripWh+=wh; S.odoWh+=wh; S.peakA=Math.max(S.peakA,amps); S.maxSpeed=Math.max(S.maxSpeed,sp);
     if(S.demo) S.battery=Math.max(0,S.battery-sp*dt*0.06);
     const heat = 30+sp*4.2;
     S.tempL += (heat-S.tempL)*dt*0.04; S.tempR += (heat+3-S.tempR)*dt*0.04;
     if(S.charging) S.battery=Math.min(100,S.battery+dt*0.8);
-    if(S.battery<10 && !lowShown && !S.alert && !S.charging){ raise('lowbat'); }
+    if(S.battery<S.returnAt && !lowShown && !S.alert && !S.charging){ raise('lowbat'); }
     if(S.tempR>=70 && !heatShown && !S.alert){ raise('overheat'); }
     if(S.tempR<55) heatShown=false;
   }
 
   const dSpeed=sp, dBatt=S.battery;
+  const scaleEnd=Math.min(effLim,S.topSpeed);   /* on "макс" the scale ends at the top speed: past it the arc stays full, the digits show the real speed */
+  cabinSimFrame(t, sp/scaleEnd, S.gear==='R');
 
   /* drive: shared values first, then only the active theme draws */
   const lost=S.canLost, low=S.battery<20, sleepy=S.battery<10;
-  const c={lost, low, sleepy, dSpeed, dBatt, eff:effLim, lim, sp, frac: lost||effLim<=0 ? 0 : Math.min(1, dSpeed/effLim),
-    limTxt: S.gear==='R' ? 'задній хід' : S.gear==='N' ? 'нейтраль' : `до ${fmt(lim,lim%1?1:0)} км/год`};
+  const c={lost, low, sleepy, dSpeed, dBatt, eff:effLim, lim, sp, frac: lost||scaleEnd<=0 ? 0 : Math.min(1, dSpeed/scaleEnd),
+    limTxt: S.gear==='R' ? 'задній хід' : S.gear==='N' ? 'нейтраль' : limTxt(lim)};
   if(S.screen==='main' && !S.charging && S.page==='drive') UPD[S.theme](c);
   /* chrome: telltales light up only when active; turn arrows blink in step (the only continuous motion on the drive screens) */
   const hot = Math.max(S.tempL,S.tempR) >= 55, all = S.allIcons;   /* "all icons" lights everything at once, arrows steady, to judge placement and spacing */
@@ -1092,21 +1579,7 @@ function frame(t){
   $('tripTxt').textContent = fmt(S.trip)+' км';
   { const t=Math.round(S.outdoor); $('tlOut').textContent=(t>0?'+':t<0?'−':'')+Math.abs(t)+'°'; $('tlOutG').setAttribute('opacity', S.outSensor?1:0); }
 
-  /* car */
-  const bc = low ? '#d29922' : '#3fb950';
-  $('topBattBox').setAttribute('stroke',bc); $('topBatt').setAttribute('fill',bc); $('topBatt').textContent=Math.round(S.battery)+'%';
-  const tc = v => v>=55 ? '#d29922' : '#f2f2f2';
-  $('motL').setAttribute('stroke',tc(S.tempL)); $('motR').setAttribute('stroke',tc(S.tempR));
-  $('tL').textContent=Math.round(S.tempL)+'°'; $('tL').setAttribute('fill',tc(S.tempL));
-  $('tR').textContent=Math.round(S.tempR)+'°'; $('tR').setAttribute('fill',tc(S.tempR));
-  const amps = sp>0.1 ? 0.6+sp*0.55 : 0;
-  $('rBatt').textContent = `${fmt(21+S.battery*0.045)} В · 10 Ач`;
-  $('rML').textContent = `${Math.round(S.tempL)}°C · ${fmt(amps)} А`; $('rML').setAttribute('fill',tc(S.tempL));
-  $('rMR').textContent = `${Math.round(S.tempR)}°C · ${fmt(amps*1.05)} А`; $('rMR').setAttribute('fill',tc(S.tempR));
-  $('rLights').textContent = S.lights?'увімкнено':'вимкнено';
-  $('rRemote').textContent = S.remote?'керують батьки':'не активний'; $('rRemote').setAttribute('fill', S.remote?'#58a6ff':'#f2f2f2');
-  $('rCan').textContent = lost?'немає відповіді':'3 вузли в мережі'; $('rCan').setAttribute('fill', lost?'#d29922':'#3fb950');
-  $('rOdo').textContent=fmt(S.odo); $('rTrip').textContent=fmt(S.trip,2);
+  settingsLive();
 
   /* charge */
   const b=S.battery; $('chPct').textContent=Math.round(b)+'%';
@@ -1120,10 +1593,11 @@ function frame(t){
   requestAnimationFrame(frame);
 }
 
-function clock(){ const d=new Date(); const s=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); document.querySelectorAll('.clk').forEach(e=>e.textContent=s); }
+function clock(){ const d=new Date(Date.now()+S.clockOff); const s=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); document.querySelectorAll('.clk').forEach(e=>e.textContent=s); }
 setInterval(clock,10000); clock();
 
 radioRender();
+lightRender();
 initThemes(); syncControls(); restart(); requestAnimationFrame(frame);
 })();
 </script>

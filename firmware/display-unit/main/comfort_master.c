@@ -18,6 +18,7 @@ static const char *TAG = "comfort_master";
 #define OFFLINE_US 1000000
 #define TIMEOUT_MS 20
 #define CMD_TRIES 5
+#define LIGHT_EVERY 4   /* one poll in four asks for the light state */
 
 typedef struct {
     uint8_t cmd;
@@ -32,7 +33,9 @@ static volatile uint32_t s_change;
 
 static void lock(void) { xSemaphoreTake(s_lock, portMAX_DELAY); }
 static void unlock(void) { xSemaphoreGive(s_lock); }
-static volatile uint8_t s_car;
+static volatile uint8_t s_car, s_speed;
+
+static bool is_light(uint8_t cmd) { return cmd >= COMFORT_CMD_LIGHT_POWER && cmd <= COMFORT_CMD_LIGHT_FEET_SYNC; }
 
 static int exchange(const comfort_request_t *req, uint8_t *rx)
 {
@@ -55,14 +58,18 @@ static void link_task(void *arg)
     bool have_version = false;
     int64_t last_ok = 0;
     uint32_t fails = 0;
+    unsigned polls = 0;
 
     for (;;) {
         if (pending.cmd == COMFORT_CMD_NONE && xQueueReceive(s_cmds, &pending, 0) == pdTRUE) {
             seq++;
             tries = 0;
         }
-        comfort_request_t req = {.seq = seq, .cmd = pending.cmd, .arg = pending.arg, .car = s_car, .want = COMFORT_MSG_STATE};
-        if (fetch >= 0 && pending.cmd == COMFORT_CMD_NONE) {
+        comfort_request_t req = {.seq = seq, .cmd = pending.cmd, .arg = pending.arg, .car = s_car, .speed = s_speed,
+                                 .want = COMFORT_MSG_STATE};
+        if (is_light(pending.cmd) || (pending.cmd == COMFORT_CMD_NONE && ++polls % LIGHT_EVERY == 0)) {
+            req.want = COMFORT_MSG_LIGHT;
+        } else if (fetch >= 0 && pending.cmd == COMFORT_CMD_NONE) {
             req.want = COMFORT_MSG_STATION;
             req.index = (uint8_t)fetch;
         }
@@ -72,6 +79,7 @@ static void link_task(void *arg)
         const int64_t now = esp_timer_get_time();
         comfort_state_t st;
         comfort_station_t stn;
+        comfort_light_state_t lt;
         bool changed = false;
 
         if (type == COMFORT_MSG_STATE && comfort_decode_state(rx, sizeof rx, &st)) {
@@ -107,6 +115,17 @@ static void link_task(void *arg)
             const int count = s_view.count, want = s_view.st.list_count;
             unlock();
             fetch = (count < want && count < COMFORT_LIST_MAX) ? count : -1;
+        } else if (type == COMFORT_MSG_LIGHT && comfort_decode_light(rx, sizeof rx, &lt)) {
+            last_ok = now;
+            fails = 0;
+            if (pending.cmd != COMFORT_CMD_NONE && (lt.ack_seq == seq || ++tries >= CMD_TRIES)) pending.cmd = COMFORT_CMD_NONE;
+            lock();
+            if (!s_view.light_ok || s_view.light_ready != lt.ready || memcmp(&s_view.light, &lt.light, sizeof lt.light) != 0)
+                changed = true;
+            s_view.light = lt.light;
+            s_view.light_ok = true;
+            s_view.light_ready = lt.ready;
+            unlock();
         } else {
             if (++fails % 50 == 1) ESP_LOGW(TAG, "no answer from the comfort module (%u)", (unsigned)fails);
             if (type == COMFORT_MSG_STATE) fetch = -1;
@@ -114,6 +133,7 @@ static void link_task(void *arg)
         if (s_view.online && now - last_ok > OFFLINE_US) {
             lock();
             s_view.online = false;
+            s_view.light_ok = false;
             unlock();
             changed = true;
             have_version = false;
@@ -169,4 +189,8 @@ void comfort_master_cmd(uint8_t cmd, int16_t arg)
     if (s_cmds) xQueueSend(s_cmds, &c, 0);
 }
 
-void comfort_master_set_car(uint8_t car) { s_car = car; }
+void comfort_master_set_car(uint8_t car, uint8_t speed)
+{
+    s_car = car;
+    s_speed = speed;
+}

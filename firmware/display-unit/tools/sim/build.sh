@@ -9,11 +9,16 @@ OBJ=build
 mkdir -p $OBJ out
 CFLAGS="-O2 -w -DCONFIG_DASH_DEV_DEMO_BUTTON=1 -DLV_CONF_INCLUDE_SIMPLE -I. -Istubs -I$LV -I$LV/src -I$ROOT/main -I$ROOT/main/ui -I$ROOT/main/assets -I$ROOT/../../shared/comfort_link"
 
-SRCS="$(find $LV/src -name '*.c') $(ls $ROOT/main/ui/*.c) $(ls $ROOT/main/assets/*.c) sim_main.c comfort_master_stub.c"
+HDRS="$ROOT/main $ROOT/../../shared/comfort_link stubs"
+SRCS="$(find $LV/src -name '*.c') $(ls $ROOT/main/ui/*.c) $(ls $ROOT/main/assets/*.c) sim_main.c comfort_master_stub.c rtc_stub.c backlight_stub.c $ROOT/../../shared/comfort_link/comfort_light.c"
 echo "$SRCS" | tr ' ' '\n' | grep . | while read -r f; do
   o=$OBJ/$(echo "$f" | sed 's#[/.]#_#g').o
-  if [ ! -f "$o" ] || [ "$f" -nt "$o" ] || [ lv_conf.h -nt "$o" ]; then echo "$f $o"; fi
+  if [ ! -f "$o" ] || [ "$f" -nt "$o" ] || [ lv_conf.h -nt "$o" ]; then echo "$f $o"
+  # our sources also follow our headers (a changed struct must not leave stale objects)
+  elif case $f in $LV/*) false ;; esac && [ -n "$(find $HDRS -name '*.h' -newer "$o" | head -1)" ]; then echo "$f $o"; fi
 done | xargs -P 8 -n 2 sh -c 'cc '"$CFLAGS"' -c "$1" -o "$2"' _ 2>&1 | grep -v '^$' || true
-cc -o $OBJ/sim $OBJ/*.o -lm
+# only the objects of today's sources: a renamed or deleted file must not stay linked
+OBJS=$(echo "$SRCS" | tr ' ' '\n' | grep . | sed 's#[/.]#_#g; s#^#'$OBJ'/#; s#$#.o#')
+cc -o $OBJ/sim $OBJS -lm
 rm -f out/*.ppm out/*.png
 ./$OBJ/sim out

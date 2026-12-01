@@ -1,4 +1,4 @@
-/* Theme "Авто": the car photo on the left (the same opaque bitmap the "Авто" page uses, so no extra image
+/* Theme "Авто": the car photo on the left (the same opaque bitmap the charging screen uses, so no extra image
  * memory), the speed as a huge digit between the car and a gear lever down the right edge, and a strip along the
  * bottom with charge (a 10-segment bar) on the left and range on the right margin. All live parts are flat
  * rectangles and text; the photo never changes. */

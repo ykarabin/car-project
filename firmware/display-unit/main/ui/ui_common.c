@@ -141,6 +141,34 @@ lv_obj_t *ui_button(lv_obj_t *parent, const lv_font_t *font, const char *txt, lv
     return b;
 }
 
+lv_obj_t *ui_button_at(lv_obj_t *parent, int x, int y, int w, int h, const lv_font_t *font, const char *txt, lv_event_cb_t cb,
+                       void *user)
+{
+    lv_obj_t *b = ui_button(parent, font, txt, cb, user);
+    lv_obj_set_pos(b, PX(x), PY(y));
+    lv_obj_set_size(b, PS(w), PS(h));
+    return b;
+}
+
+void ui_button_on(lv_obj_t *b, bool on)
+{
+    const lv_color_t c = lv_color_hex(on ? C_RED : C_DIAL);
+    if (!lv_color_eq(lv_obj_get_style_bg_color(b, 0), c)) {
+        lv_obj_set_style_bg_color(b, c, 0);
+        lv_obj_set_style_border_color(b, lv_color_hex(on ? C_RED : C_LINE), 0);
+    }
+}
+
+void ui_enable(lv_obj_t *o, bool on)
+{
+    if (lv_obj_has_state(o, LV_STATE_DISABLED) == on) lv_obj_set_state(o, LV_STATE_DISABLED, !on);
+}
+
+void ui_show(lv_obj_t *o, bool on)
+{
+    if (on == lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) lv_obj_set_flag(o, LV_OBJ_FLAG_HIDDEN, !on);
+}
+
 static void pulse_arc_cb(void *obj, int32_t v) { lv_obj_set_style_arc_opa(obj, (lv_opa_t)v, LV_PART_INDICATOR); }
 static void pulse_border_cb(void *obj, int32_t v) { lv_obj_set_style_border_opa(obj, (lv_opa_t)v, 0); }
 static void pulse_line_cb(void *obj, int32_t v) { lv_obj_set_style_line_opa(obj, (lv_opa_t)v, 0); }

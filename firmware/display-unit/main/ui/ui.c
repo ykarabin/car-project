@@ -8,6 +8,8 @@
 #endif
 #include "esp_timer.h"
 #include "comfort_master.h"
+#include "backlight.h"
+#include "rtc.h"
 #include "ui.h"
 #include "ui_priv.h"
 
@@ -16,43 +18,32 @@ ui_nav_t N;
 static lv_obj_t *clock_lbl, *hold_bar;
 static lv_timer_t *hold_timer;
 static int64_t last_us;
-static int clock_min_shown = -1;
+static int clock_min_shown = -2;   /* -1: the time is unknown */
 
-/* no RTC battery on the board: start the clock at build time and count uptime */
-static int boot_minutes(void)
-{
-    int h = 0, m = 0;
-    sscanf(__TIME__, "%d:%d", &h, &m);
-    return h * 60 + m;
-}
-
-static void show(lv_obj_t *o, bool on)
-{
-    if (on == lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) lv_obj_set_flag(o, LV_OBJ_FLAG_HIDDEN, !on);
-}
 
 void ui_apply_layers(void)
 {
     const bool main = N.screen == SCR_MAIN;
-    show(N.l_splash, N.screen == SCR_SPLASH);
-    show(N.l_charge, main && S.charging);
+    ui_show(N.l_splash, N.screen == SCR_SPLASH);
+    ui_show(N.l_charge, main && S.charging);
     const bool on_drive = main && !S.charging && N.page == PAGE_DRIVE;
-    for (int t = 0; t < THEME_COUNT; t++) show(N.l_theme[t], on_drive && S.theme == t);
+    for (int t = 0; t < THEME_COUNT; t++) ui_show(N.l_theme[t], on_drive && S.theme == t);
     const bool on_radio = main && !S.charging && N.page == PAGE_RADIO;
-    show(N.l_radio, on_radio);
-    show(N.l_chrome, on_drive || on_radio);   /* the top bar stays on the radio page */
-    show(N.l_car, main && !S.charging && N.page == PAGE_CAR);
-    show(N.l_pin, N.modal == MODAL_PIN);
-    show(N.l_settings, N.modal == MODAL_SETTINGS);
-    show(N.l_themes, N.modal == MODAL_THEMES);
-    show(N.l_demo, N.modal == MODAL_DEMO);
-    show(N.l_alert, main && N.alert != ALERT_NONE && N.modal == MODAL_NONE);
-    if (!main || N.modal != MODAL_NONE || N.alert != ALERT_NONE) show(N.l_level, false);
+    const bool on_light = main && !S.charging && N.page == PAGE_LIGHT;
+    ui_show(N.l_radio, on_radio);
+    ui_show(N.l_light, on_light);
+    ui_show(N.l_chrome, on_drive || on_radio || on_light);   /* the top bar stays on the radio and light pages */
+    ui_show(N.l_pin, N.modal == MODAL_PIN);
+    ui_show(N.l_settings, N.modal == MODAL_SETTINGS);
+    ui_show(N.l_themes, N.modal == MODAL_THEMES);
+    ui_show(N.l_demo, N.modal == MODAL_DEMO);
+    ui_show(N.l_alert, main && N.alert != ALERT_NONE && N.modal == MODAL_NONE);
+    if (!main || N.modal != MODAL_NONE || N.alert != ALERT_NONE) ui_show(N.l_level, false);
 
-    show(N.hold, main && N.modal == MODAL_NONE && N.alert == ALERT_NONE);
-    show(clock_lbl, main);
-    /* the DEMO shortcut would cover the radio's mute button */
-    if (N.dev_btn) show(N.dev_btn, N.modal != MODAL_DEMO && !(on_radio && N.modal == MODAL_NONE));
+    ui_show(N.hold, main && N.modal == MODAL_NONE && N.alert == ALERT_NONE);
+    ui_show(clock_lbl, main);
+    /* the DEMO shortcut would cover the radio's mute and the light's power button */
+    if (N.dev_btn) ui_show(N.dev_btn, N.modal != MODAL_DEMO && !((on_radio || on_light) && N.modal == MODAL_NONE));
 }
 
 void ui_go_main(void)
@@ -107,10 +98,11 @@ void ui_set_theme(int t, bool save)
 
 void ui_set_brightness(int pct)
 {
-    /* the 5B backlight is on/off only, so dimming is a black veil on the top layer */
-    const lv_opa_t opa = (lv_opa_t)((100 - pct) * 255 / 100);
+    /* without the PWM wire the backlight is on/off only, so dimming is a black veil on the top layer */
+    backlight_set(pct);
+    const lv_opa_t opa = backlight_ok() ? 0 : (lv_opa_t)((100 - pct) * 255 / 100);
     lv_obj_set_style_bg_opa(N.dim, opa, 0);
-    show(N.dim, opa > 0);
+    ui_show(N.dim, opa > 0);
 }
 
 /* ---------------- scenes ---------------- */
@@ -119,7 +111,7 @@ const char *const UI_SCENES[SCENE_COUNT] = {
     [SCENE_LIMIT] = "На ліміті",        [SCENE_REVERSE] = "Задній хід",
     [SCENE_LEVEL] = "Зміна рівня",      [SCENE_LOWBAT] = "Мало заряду",
     [SCENE_OVERHEAT] = "Перегрів",      [SCENE_NO_CAN] = "Немає CAN",
-    [SCENE_CAR] = "Екран авто",         [SCENE_CHARGING] = "Зарядка",
+    [SCENE_LIGHT] = "Світло",           [SCENE_CHARGING] = "Зарядка",
     [SCENE_TURN_LEFT] = "Поворот ліворуч", [SCENE_TURN_RIGHT] = "Поворот праворуч",
     [SCENE_HAZARD] = "Аварійка",        [SCENE_FAULT] = "Помилка (check)",
     [SCENE_ALL_ICONS] = "Усі значки",
@@ -150,7 +142,7 @@ void ui_scene(scene_t scene)
     case SCENE_LOWBAT: base(); S.pedal = 2; ui_raise(ALERT_LOWBAT); break;
     case SCENE_OVERHEAT: base(); S.pedal = 0; ui_raise(ALERT_OVERHEAT); break;
     case SCENE_NO_CAN: base(); ui_raise(ALERT_CAN); break;
-    case SCENE_CAR: base(); N.page = PAGE_CAR; S.pedal = 4; break;
+    case SCENE_LIGHT: base(); N.page = PAGE_LIGHT; S.pedal = 4; break;
     case SCENE_CHARGING: base(); S.charging = true; S.gear = GEAR_N; S.battery = 62; break;
     case SCENE_TURN_LEFT: base(); S.turn = TURN_LEFT; S.pedal = 3; break;
     case SCENE_TURN_RIGHT: base(); S.turn = TURN_RIGHT; S.pedal = 3; break;
@@ -170,7 +162,7 @@ static void gesture_cb(lv_event_t *e)
     (void)e;
     if (N.screen != SCR_MAIN || S.charging || N.modal != MODAL_NONE || N.alert != ALERT_NONE) return;
     const lv_dir_t d = lv_indev_get_gesture_dir(lv_indev_active());
-    if (d == LV_DIR_LEFT && N.page < PAGE_CAR) N.page++;            /* Їзда -> Радіо -> Авто */
+    if (d == LV_DIR_LEFT && N.page < PAGE_LIGHT) N.page++;          /* Їзда -> Радіо -> Світло */
     else if (d == LV_DIR_RIGHT && N.page > PAGE_DRIVE) N.page--;
     else if ((d == LV_DIR_TOP || d == LV_DIR_BOTTOM) && N.page == PAGE_DRIVE) {
         ui_set_theme(S.theme + (d == LV_DIR_TOP ? 1 : -1), true);   /* swipe up = next theme, down = previous */
@@ -253,18 +245,26 @@ static void frame_cb(lv_timer_t *t)
         } else if (N.page == PAGE_RADIO) {
             radio_update();
             chrome_update();
-        } else car_update();
+        } else {
+            light_update();
+            chrome_update();
+        }
     }
-    /* the comfort module ducks the radio during alerts */
+    /* the comfort module ducks the radio and calms the light during alerts, and switches the light off while charging */
+    const float limit = state_scale_end();
+    const float share = limit > 0.0f ? fminf(1.0f, S.speed / limit) : 0.0f;
     comfort_master_set_car((uint8_t)((N.alert != ALERT_NONE ? COMFORT_CAR_ALERT : 0) | (S.gear == GEAR_R ? COMFORT_CAR_REVERSE : 0) |
-                                 (S.lights ? COMFORT_CAR_LIGHTS : 0)));
+                                     (S.lights ? COMFORT_CAR_LIGHTS : 0) | (S.charging ? COMFORT_CAR_CHARGING : 0)),
+                           (uint8_t)lroundf(share * 255.0f));
     if (main && lv_obj_has_flag(N.l_charge, LV_OBJ_FLAG_HIDDEN) == S.charging) ui_apply_layers();
 
-    const int mins = (boot_minutes() + (int)(now / 60000000)) % (24 * 60);
+    struct tm tm;
+    const int mins = rtc_now(&tm) ? tm.tm_hour * 60 + tm.tm_min : -1;
     if (mins != clock_min_shown) {
         clock_min_shown = mins;
-        char b[8];
-        snprintf(b, sizeof b, "%02d:%02d", mins / 60, mins % 60);
+        char b[12];
+        if (mins < 0) snprintf(b, sizeof b, "--:--");
+        else snprintf(b, sizeof b, "%02d:%02d", mins / 60, mins % 60);
         lv_label_set_text(clock_lbl, b);
     }
     settings_tick();
@@ -292,11 +292,11 @@ void ui_init(lv_display_t *disp)
     auto_create(N.l_theme[THEME_AUTO]);
     N.l_radio = ui_layer(scr, false);
     radio_create(N.l_radio);
+    N.l_light = ui_layer(scr, false);
+    light_create(N.l_light);
     N.l_chrome = ui_layer(scr, false);
     lv_obj_remove_flag(N.l_chrome, LV_OBJ_FLAG_CLICKABLE);   /* the top bar must not swallow taps meant for the page */
     chrome_create(N.l_chrome);
-    N.l_car = ui_layer(scr, false);
-    car_create(N.l_car);
     N.l_charge = ui_layer(scr, false);
     charge_create(N.l_charge);
 

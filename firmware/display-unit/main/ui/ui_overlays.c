@@ -118,7 +118,8 @@ void level_show(int n)
     lv_image_set_src(lv_char, ui_char_img(n, 'c'));
     ui_text_set(lv_name, NAMES[n - 1]);
     fmt_num(v, sizeof v, S.limits[n - 1], -1);
-    snprintf(b, sizeof b, "рівень %d · до %s км/год", n, v);
+    if (S.limits[n - 1] > S.top_speed) snprintf(b, sizeof b, "рівень %d · макс", n);
+    else snprintf(b, sizeof b, "рівень %d · до %s км/год", n, v);
     ui_text_set(lv_sub, b);
     for (int i = 0; i < 3; i++)
         lv_obj_set_style_bg_color(lv_bar[i], lv_color_hex(i < n ? C_RED : C_LINE2), 0);

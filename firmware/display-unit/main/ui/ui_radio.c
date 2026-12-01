@@ -29,34 +29,6 @@ static lv_obj_t *row[ROWS], *row_nm[ROWS], *row_sub[ROWS], *row_fq[ROWS], *row_h
 static lv_obj_t *empty, *foot, *pages, *b_up, *b_dn;
 static uint16_t row_freq[ROWS];
 
-static lv_obj_t *btn(lv_obj_t *p, int x, int y, int w, int h, const lv_font_t *f, const char *txt, lv_event_cb_t cb,
-                     void *user)
-{
-    lv_obj_t *b = ui_button(p, f, txt, cb, user);
-    lv_obj_set_pos(b, PX(x), PY(y));
-    lv_obj_set_size(b, PS(w), PS(h));
-    return b;
-}
-
-static void set_on(lv_obj_t *b, bool on)
-{
-    const lv_color_t c = lv_color_hex(on ? C_RED : C_DIAL);
-    if (!lv_color_eq(lv_obj_get_style_bg_color(b, 0), c)) {
-        lv_obj_set_style_bg_color(b, c, 0);
-        lv_obj_set_style_border_color(b, lv_color_hex(on ? C_RED : C_LINE), 0);
-    }
-}
-
-static void set_enabled(lv_obj_t *o, bool on)
-{
-    if (lv_obj_has_state(o, LV_STATE_DISABLED) == on) lv_obj_set_state(o, LV_STATE_DISABLED, !on);
-}
-
-static void show(lv_obj_t *o, bool on)
-{
-    if (on == lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) lv_obj_set_flag(o, LV_OBJ_FLAG_HIDDEN, !on);
-}
-
 static void fmt_freq(char *b, size_t n, uint16_t f) { snprintf(b, n, "%u,%u", f / 100, f / 10 % 10); }
 
 static void station_name(char *b, size_t n, const char *ps, uint16_t f)
@@ -179,15 +151,15 @@ void radio_create(lv_obj_t *p)
     lv_label_set_long_mode(rt, LV_LABEL_LONG_MODE_DOTS);
     lv_obj_set_width(rt, PS(312));
 
-    b_prev = btn(p, 24, 324, 128, 72, &font_i40, I_PREV, NULL, NULL);
-    b_fav = btn(p, 160, 324, 80, 72, &font_i40, I_HEART, fav_cb, NULL);
-    b_next = btn(p, 248, 324, 128, 72, &font_i40, I_NEXT, NULL, NULL);
+    b_prev = ui_button_at(p, 24, 324, 128, 72, &font_i40, I_PREV, NULL, NULL);
+    b_fav = ui_button_at(p, 160, 324, 80, 72, &font_i40, I_HEART, fav_cb, NULL);
+    b_next = ui_button_at(p, 248, 324, 128, 72, &font_i40, I_NEXT, NULL, NULL);
     lv_obj_add_event_cb(b_prev, step_cb, LV_EVENT_ALL, (void *)(intptr_t)-1);
     lv_obj_add_event_cb(b_next, step_cb, LV_EVENT_ALL, (void *)(intptr_t)1);
 
-    b_mute = btn(p, 24, 416, 52, 52, &font_i24, I_VOL, mute_cb, NULL);
-    b_vm = btn(p, 84, 416, 52, 52, &font_s32, "−", vol_cb, (void *)(intptr_t)-1);
-    b_vp = btn(p, 324, 416, 52, 52, &font_s32, "+", vol_cb, (void *)(intptr_t)1);
+    b_mute = ui_button_at(p, 24, 416, 52, 52, &font_i24, I_VOL, mute_cb, NULL);
+    b_vm = ui_button_at(p, 84, 416, 52, 52, &font_s32, "−", vol_cb, (void *)(intptr_t)-1);
+    b_vp = ui_button_at(p, 324, 416, 52, 52, &font_s32, "+", vol_cb, (void *)(intptr_t)1);
     for (int i = 0; i < VSEGS; i++) {
         const int h = 14 + i * 38 / VSEGS;
         vseg[i] = ui_box(p, 146 + i * 117 / 10, 468 - h, 8, h, 3, C_TRACK);
@@ -196,9 +168,9 @@ void radio_create(lv_obj_t *p)
         lv_obj_add_event_cb(vseg[i], vseg_cb, LV_EVENT_CLICKED, (void *)(intptr_t)(i + 1));
     }
 
-    t_all = btn(p, 392, 80, 88, 44, &font_r20, "Усі", tab_cb, (void *)(intptr_t)0);
-    t_fav = btn(p, 488, 80, 136, 44, &font_r20, "Улюблені", tab_cb, (void *)(intptr_t)1);
-    t_scan = btn(p, 640, 80, 136, 44, &font_r20, "Скан", scan_cb, NULL);
+    t_all = ui_button_at(p, 392, 80, 88, 44, &font_r20, "Усі", tab_cb, (void *)(intptr_t)0);
+    t_fav = ui_button_at(p, 488, 80, 136, 44, &font_r20, "Улюблені", tab_cb, (void *)(intptr_t)1);
+    t_scan = ui_button_at(p, 640, 80, 136, 44, &font_r20, "Скан", scan_cb, NULL);
     prog = ui_box(p, 392, 128, 384, 4, 2, C_TRACK);
     prog_fill = ui_box(p, 392, 128, 0, 4, 2, C_RED);
 
@@ -229,8 +201,8 @@ void radio_create(lv_obj_t *p)
 
     foot = ui_text(p, &font_r16, C_MUTED, ALIGN_L, 392, 454, "");
     pages = ui_text(p, &font_r18, C_TEXT, ALIGN_R, 604, 455, "");
-    b_up = btn(p, 616, 426, 72, 44, &font_i24, I_UP, page_cb, (void *)(intptr_t)-1);
-    b_dn = btn(p, 704, 426, 72, 44, &font_i24, I_DOWN, page_cb, (void *)(intptr_t)1);
+    b_up = ui_button_at(p, 616, 426, 72, 44, &font_i24, I_UP, page_cb, (void *)(intptr_t)-1);
+    b_dn = ui_button_at(p, 704, 426, 72, 44, &font_i24, I_DOWN, page_cb, (void *)(intptr_t)1);
 }
 
 static void tag_set(lv_obj_t *t, bool on)
@@ -265,7 +237,7 @@ static void render(void)
     }
     if (ok) fmt_freq(b, sizeof b, st->freq);
     ui_text_set(freq, ok ? b : "—");
-    show(mhz, ok);
+    ui_show(mhz, ok);
     if (ok) {
         lv_point_t sz;
         lv_text_get_size(&sz, b, &font_s70, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
@@ -278,28 +250,28 @@ static void render(void)
     for (int i = 0; i < 5; i++) ui_set_bg(bars[i], i < level ? C_TEXT : C_LINE);
     ui_text_set(rt, scan ? "звук вимкнено на час пошуку" : (ok && st->rt[0]) ? st->rt : "");
 
-    set_enabled(b_prev, ok && !scan);
-    set_enabled(b_next, ok && !scan);
-    set_enabled(b_fav, ok && !scan);
+    ui_enable(b_prev, ok && !scan);
+    ui_enable(b_next, ok && !scan);
+    ui_enable(b_fav, ok && !scan);
     ui_set_color_cache(lv_obj_get_child(b_fav, 0), (st->flags & COMFORT_ST_FAV) ? C_RED : C_DIM, 0, true);
     const bool mute = st->flags & COMFORT_ST_MUTE;
-    set_on(b_mute, ok && mute);
+    ui_button_on(b_mute, ok && mute);
     ui_text_set(lv_obj_get_child(b_mute, 0), mute ? I_MUTE : I_VOL);
-    set_enabled(b_mute, ok);
-    set_enabled(b_vm, ok);
-    set_enabled(b_vp, ok);
+    ui_enable(b_mute, ok);
+    ui_enable(b_vm, ok);
+    ui_enable(b_vp, ok);
     const int vol = volume_shown();
     for (int i = 0; i < VSEGS; i++) ui_set_bg(vseg[i], ok && i < vol ? (mute ? C_DIM : C_TEXT) : C_TRACK);
 
-    set_on(t_all, !tab_fav);
-    set_on(t_fav, tab_fav);
-    set_on(t_scan, scan);
+    ui_button_on(t_all, !tab_fav);
+    ui_button_on(t_fav, tab_fav);
+    ui_button_on(t_scan, scan);
     ui_text_set(lv_obj_get_child(t_scan, 0), scan ? "Стоп" : "Скан");
-    set_enabled(t_scan, ok);
-    set_enabled(t_fav, !scan);
+    ui_enable(t_scan, ok);
+    ui_enable(t_fav, !scan);
     const int32_t pw = scan ? PS(384) * (st->freq - 8750) / (10800 - 8750) : 0;
     if (lv_obj_get_width(prog_fill) != pw) lv_obj_set_width(prog_fill, pw);
-    show(prog_fill, pw > 0);
+    ui_show(prog_fill, pw > 0);
 
     const comfort_station_t *items[COMFORT_LIST_MAX];
     const int total = list_items(items, COMFORT_LIST_MAX);
@@ -310,7 +282,7 @@ static void render(void)
     for (int j = 0; j < ROWS; j++) {
         const int k = page * ROWS + j;
         const bool has = k < total;
-        show(row[j], has);
+        ui_show(row[j], has);
         row_freq[j] = has ? items[k]->freq : 0;
         if (!has) continue;
         const comfort_station_t *x = items[k];
@@ -322,10 +294,10 @@ static void render(void)
         ui_text_set(row_fq[j], b);
         ui_set_color_cache(lv_obj_get_child(row_heart[j], 0), (x->flags & COMFORT_STATION_FAV) ? C_RED : C_DIM, 0, true);
         ui_set_color_cache(row[j], (ok && !scan && x->freq == st->freq) ? C_RED : C_DIAL, 0, false);
-        set_enabled(row[j], ok && !scan);
-        set_enabled(row_heart[j], ok && !scan);
+        ui_enable(row[j], ok && !scan);
+        ui_enable(row_heart[j], ok && !scan);
     }
-    show(empty, total == 0);
+    ui_show(empty, total == 0);
     if (total == 0)
         ui_text_set(empty, scan ? "Шукаю станції..." : tab_fav ? "Улюблених ще нема.\nТоркніться серця біля станції."
                                                             : "Станцій ще нема.\nНатисніть \"Скан\".");
@@ -335,8 +307,8 @@ static void render(void)
     ui_text_set(foot, b);
     snprintf(b, sizeof b, "%d / %d", page + 1, npages);
     ui_text_set(pages, b);
-    set_enabled(b_up, npages > 1 && !scan && page > 0);
-    set_enabled(b_dn, npages > 1 && !scan && page < npages - 1);
+    ui_enable(b_up, npages > 1 && !scan && page > 0);
+    ui_enable(b_dn, npages > 1 && !scan && page < npages - 1);
 }
 
 void radio_update(void)

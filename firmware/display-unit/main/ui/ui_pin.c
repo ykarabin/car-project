@@ -64,7 +64,7 @@ static void key_cb(lv_event_t *e)
     if (strcmp(entry, S.pin) == 0) {
         fails = 0;
         entry[0] = 0;
-        settings_open();
+        settings_open(SEC_STATUS);
         return;
     }
     fails++;
