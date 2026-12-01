@@ -21,8 +21,12 @@ typedef struct {
 uint32_t light_dash_u(const light_layout_t *layout, uint32_t i);
 uint32_t light_door_u(const light_layout_t *layout, uint32_t i);
 
-/* One frame of the effect into RGB triplets (layout->dash, ->door, ->feet LEDs). Scales the whole
- * frame down when it would draw more than limit_ma and returns the current estimate after scaling.
+/* a screen (sRGB) channel value as the LED value that gives the same light */
+uint8_t light_gamma(uint8_t v);
+
+/* One frame of the effect into RGB triplets (layout->dash, ->door, ->feet LEDs), already through
+ * light_gamma(). Scales the whole frame down when it would draw more than limit_ma and returns the
+ * current estimate after scaling.
  */
 uint32_t light_frame(const light_layout_t *layout, const comfort_light_t *light,
                      const comfort_light_in_t *in, uint8_t *dash, uint8_t *door, uint8_t *feet);

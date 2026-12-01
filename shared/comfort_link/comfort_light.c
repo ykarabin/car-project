@@ -30,6 +30,28 @@ const uint8_t COMFORT_LIGHT_RGB[COMFORT_LIGHT_COLOURS][3] = {
     {255U, 95U, 176U},  /* pink */
 };
 
+/* tuned for WS2812 by their light after the sRGB curve (in brackets) */
+const uint8_t COMFORT_LIGHT_LED[COMFORT_LIGHT_COLOURS][3] = {
+    {255U, 198U, 111U}, /* warm white (255, 147, 41) */
+    {255U, 0U, 0U},     /* red */
+    {255U, 132U, 0U},   /* orange (255, 60, 0) */
+    {255U, 200U, 0U},   /* yellow (255, 150, 0) */
+    {159U, 255U, 0U},   /* lime (90, 255, 0) */
+    {0U, 255U, 0U},     /* green */
+    {228U, 238U, 255U}, /* cool white (200, 220, 255) */
+    {0U, 255U, 194U},   /* turquoise (0, 255, 140) */
+    {0U, 194U, 255U},   /* light blue (0, 140, 255) */
+    {0U, 0U, 255U},     /* blue */
+    {174U, 0U, 255U},   /* violet (110, 0, 255) */
+    {255U, 0U, 167U},   /* pink (255, 0, 100) */
+};
+
+/* the display's picture shows the screen colours, the strips get theirs */
+static const uint8_t *colour_of(uint8_t index, const comfort_light_in_t *in)
+{
+    return in->still ? COMFORT_LIGHT_RGB[index] : COMFORT_LIGHT_LED[index];
+}
+
 bool comfort_light_valid(const comfort_light_t *light)
 {
     return (light->fx < COMFORT_FX_COUNT) && (light->cabin < COMFORT_LIGHT_COLOURS) &&
@@ -125,7 +147,7 @@ static void cabin_colour(const comfort_light_t *light, uint32_t u, const comfort
                          uint32_t scale, uint8_t rgb[3])
 {
     const uint32_t at = (u > COMFORT_LIGHT_U_MAX) ? COMFORT_LIGHT_U_MAX : u;
-    const uint8_t *colour = COMFORT_LIGHT_RGB[light->cabin];
+    const uint8_t *colour = colour_of(light->cabin, in);
     const bool moving = !in->still && !in->calm;
 
     if (light->fx == COMFORT_FX_RAINBOW) {
@@ -186,5 +208,5 @@ void comfort_light_feet(const comfort_light_t *light, const comfort_light_in_t *
     }
     /* otherwise a steady colour: the feet never run an effect */
     const uint8_t colour = light->feet_sync ? light->cabin : light->feet;
-    set_scaled(rgb, COMFORT_LIGHT_RGB[colour], in->calm ? CALM_LEVEL : PERMILLE, scale);
+    set_scaled(rgb, colour_of(colour, in), in->calm ? CALM_LEVEL : PERMILLE, scale);
 }

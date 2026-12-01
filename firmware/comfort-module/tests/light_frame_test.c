@@ -69,7 +69,8 @@ static void test_current_limit(void)
                                  .cabin_bright = 2U,
                                  .feet_bright = 2U};
     const uint32_t low = light_frame(&LAYOUT, &dim, &in, dash, door, feet);
-    assert(low < 1000U && dash[0] == 51U); /* under the limit: untouched */
+    /* under the limit: only the sRGB curve, 20 % of red is 3 % of its light */
+    assert(low < 1000U && dash[0] == light_gamma(51U) && dash[0] == 7U);
 
     const comfort_light_t off = {.cabin_on = false,
                                  .feet_on = false,
@@ -84,11 +85,35 @@ static void test_current_limit(void)
     comfort_light_t feet_only = dim;
     feet_only.cabin_on = false;
     const uint32_t ma_feet = light_frame(&LAYOUT, &feet_only, &in, dash, door, feet);
-    assert(ma_feet > 0U && dash[0] == 0U && door[0] == 0U && feet[0] == 51U);
+    assert(ma_feet > 0U && dash[0] == 0U && door[0] == 0U && feet[0] == light_gamma(51U));
+}
+
+static void test_gamma(void)
+{
+    assert(light_gamma(0U) == 0U && light_gamma(255U) == 255U);
+    for (uint32_t v = 1U; v < 256U; ++v) {
+        assert(light_gamma((uint8_t)v) >= light_gamma((uint8_t)(v - 1U)));
+    }
+    assert(light_gamma(128U) > 50U &&
+           light_gamma(128U) < 60U); /* half on screen, a fifth of light */
+
+    /* the palette red reaches the strip as red, not pink: its green and blue all but go */
+    const comfort_light_t red = {.cabin_on = true,
+                                 .feet_on = true,
+                                 .fx = COMFORT_FX_SOLID,
+                                 .cabin = 1U,
+                                 .feet = 1U,
+                                 .feet_sync = true,
+                                 .cabin_bright = 10U,
+                                 .feet_bright = 10U};
+    const comfort_light_in_t in = {0};
+    (void)light_frame(&LAYOUT, &red, &in, dash, door, feet);
+    assert(dash[0] == 255U && dash[1] < 12U && dash[2] < 8U);
 }
 
 int main(void)
 {
+    test_gamma();
     test_positions();
     test_mirror_symmetry();
     test_current_limit();

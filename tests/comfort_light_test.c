@@ -22,7 +22,11 @@ static void test_solid_and_brightness(void)
     const comfort_light_in_t in = {0};
     uint8_t rgb[3];
     comfort_light_cabin(&l, 500U, &in, rgb);
-    assert(rgb[0] == 255U && rgb[1] == 59U && rgb[2] == 48U); /* red at full brightness */
+    /* red at full brightness: pure on the strips, the screen colour in the display's picture */
+    assert(rgb[0] == 255U && rgb[1] == 0U && rgb[2] == 0U);
+    const comfort_light_in_t still = {.still = true};
+    comfort_light_cabin(&l, 500U, &still, rgb);
+    assert(rgb[0] == 255U && rgb[1] == 59U && rgb[2] == 48U);
     l.cabin_bright = 5U;
     comfort_light_cabin(&l, 500U, &in, rgb);
     assert(rgb[0] == 127U);
@@ -103,10 +107,10 @@ static void test_feet(void)
     const comfort_light_in_t in = {.t_ms = 1250U};
     uint8_t rgb[3];
     comfort_light_feet(&l, &in, rgb);
-    assert(rgb[0] == 255U && rgb[1] == 59U); /* synced: the cabin colour, steady */
+    assert(rgb[0] == 255U && rgb[1] == 0U); /* synced: the cabin colour, steady */
     l.feet_sync = false;
     comfort_light_feet(&l, &in, rgb);
-    assert(rgb[0] == 58U && rgb[2] == 255U); /* own colour: blue */
+    assert(rgb[0] == 0U && rgb[2] == 255U); /* own colour: blue */
     l.fx = COMFORT_FX_RAINBOW;
     l.feet_sync = true;
     comfort_light_feet(&l, &in, rgb);
@@ -181,6 +185,17 @@ static void test_ambient(void)
     assert(night[0] == day[0]);
 }
 
+static void test_led_colours_are_clean(void)
+{
+    /* where the screen colour has a small part, the strip colour has none */
+    for (uint32_t i = 0U; i < COMFORT_LIGHT_COLOURS; ++i) {
+        for (uint32_t c = 0U; c < 3U; ++c) {
+            const uint8_t v = COMFORT_LIGHT_LED[i][c];
+            assert((v == 0U) || (v >= 100U));
+        }
+    }
+}
+
 static void test_equal(void)
 {
     const comfort_light_t a = light(COMFORT_FX_WAVE);
@@ -196,6 +211,7 @@ static void test_equal(void)
 int main(void)
 {
     test_equal();
+    test_led_colours_are_clean();
     test_ambient();
     test_solid_and_brightness();
     test_zone_switches();

@@ -20,7 +20,11 @@
 #define COMFORT_ZONE_CABIN 0U
 #define COMFORT_ZONE_FEET 1U
 
+/* the colours as the display shows them (sRGB) */
 extern const uint8_t COMFORT_LIGHT_RGB[COMFORT_LIGHT_COLOURS][3];
+/* the same colours for the strips: a part a colour does not need is 0, not "a little", because
+ * after the LED curve one step of green or blue on a dim red already shows as orange or pink */
+extern const uint8_t COMFORT_LIGHT_LED[COMFORT_LIGHT_COLOURS][3];
 
 /* two zones, each with its own switch and brightness: the cabin (dash and doors) and the feet */
 typedef struct {
